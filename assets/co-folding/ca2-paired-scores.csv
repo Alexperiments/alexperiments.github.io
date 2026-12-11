@@ -1,0 +1,13 @@
+split,pdb_id,group,crystal_posebusters_valid,frozen_ligand_rmsd_angstrom,tuned_ligand_rmsd_angstrom,frozen_ca2_ca_rmsd_angstrom,tuned_ca2_ca_rmsd_angstrom,frozen_within_2a_and_valid,tuned_within_2a_and_valid,frozen_posebusters_failed,tuned_posebusters_failed,frozen_any_within_2a_and_valid,tuned_any_within_2a_and_valid
+validation,29SZ,11,True,1.624605,1.397643,0.182196,0.20692,True,True,,,True,True
+validation,31FJ,2,True,0.554112,0.890051,0.385303,0.207124,False,True,bond_lengths|double_bond_stereochemistry,,True,True
+validation,31FK,2,True,0.807962,0.834014,0.164409,0.172049,False,False,double_bond_stereochemistry,double_bond_stereochemistry,True,True
+validation,9G38,1,True,11.827351,11.951435,0.253033,0.237689,False,False,tetrahedral_chirality,tetrahedral_chirality,False,False
+validation,9GU7,12,True,0.419045,0.437847,0.183928,0.219605,True,True,,,True,True
+validation,9H0W,6,True,2.881478,2.050921,0.169991,0.180277,False,False,,,False,True
+validation,9T57,10,False,6.240433,2.031509,0.12582,0.128778,False,False,tetrahedral_chirality,,False,False
+validation,9T58,10,True,1.026177,4.637462,0.159077,0.174908,True,False,,tetrahedral_chirality,True,True
+test,30TA,4,True,2.334007,5.398933,0.285338,0.289208,False,False,tetrahedral_chirality,,True,False
+test,30XX,4,True,0.352579,5.417944,1.103713,1.159711,True,False,,minimum_distance_to_protein,True,False
+test,9SNB,9,True,1.584621,1.615639,0.17443,0.187582,True,True,,,True,True
+test,9SNC,9,True,2.256798,2.15423,0.171348,0.175115,False,False,,,True,True
