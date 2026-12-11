@@ -173,6 +173,7 @@ main { position: relative; }
 .project:hover .project-footer span, .project:focus-visible .project-footer span {
   background: oklch(.922 0 0 / 90%);
 }
+.project-placeholder { height: auto; padding-top: 1.5rem; min-height: 7rem; }
 .write-up time { color: var(--warm); font: .82rem/1.5 system-ui, sans-serif; }
 .circle-arrow { display: block; width: 48px; height: 48px; color: #ffd499; }
 
@@ -245,6 +246,18 @@ main { position: relative; }
 .write-up figcaption { margin-top: .55rem; }
 .write-up .pose-card p { margin: 0 0 .45rem; color: #f4dcc7; font-size: .83rem; }
 .write-up .pose-card p span { display: block; }
+.pose-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: .55rem; }
+.pose-controls label { color: #fff3e5; font-weight: 600; }
+.pose-controls select {
+  max-width: 100%;
+  padding: .35rem .5rem;
+  border: 1px solid #f4d0a837;
+  border-radius: 6px;
+  background: #211612;
+  color: #fff3e5;
+  font: inherit;
+}
+.write-up .references li { margin-bottom: .6rem; scroll-margin-top: 80px; }
 .molecule-canvas {
   position: relative;
   min-height: 160px;

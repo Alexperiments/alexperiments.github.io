@@ -1,10 +1,15 @@
 export async function initializeViewers(article) {
   const base = import.meta.url;
-  const [structures] = await Promise.all([
-    fetch(new URL('./coordinates.json', base)).then(response => {
+  function loadCoordinates(filename) {
+    return fetch(new URL(filename, base)).then(response => {
       if (!response.ok) throw new Error('Could not load the molecular coordinates.');
       return response.json();
-    }),
+    });
+  }
+
+  const [structures, comparisons] = await Promise.all([
+    loadCoordinates('./coordinates.json'),
+    loadCoordinates('./pose-comparisons.json'),
     new Promise((resolve, reject) => {
       const library = document.createElement('script');
       library.src = new URL('./3dmol.js', base);
@@ -18,13 +23,14 @@ export async function initializeViewers(article) {
 
   for (const viewport of article.querySelectorAll("[data-molecule]")) {
     const scene = viewport.dataset.molecule;
-    const isPocket = scene === "frozen" || scene === "tuned";
+    const comparison = comparisons[scene];
+    const isPocket = Boolean(comparison) || scene === "frozen" || scene === "tuned";
     try {
       const viewer = window.$3Dmol.createViewer(viewport, {
         backgroundColor: "#211612",
         projection: "orthographic",
       });
-      const protein = viewer.addModel(structures[isPocket ? "pocket" : scene], "pdb");
+      const protein = viewer.addModel(comparison?.protein ?? structures[isPocket ? "pocket" : scene], "pdb");
       if (protein.selectedAtoms({ atom: "CA", hetflag: false }).length < 100) {
         throw new Error("The protein coordinates could not be loaded.");
       }
@@ -35,16 +41,37 @@ export async function initializeViewers(article) {
       protein.setStyle({ resn: "MG" }, { sphere: { color: "#7959a2", radius: 0.5 } });
       protein.setStyle({ resn: "GDP" }, { stick: { color: "#416592", radius: 0.16 } });
 
-      const ligand = viewer.addModel(structures[isPocket ? scene : scene + "Ligand"], "sdf");
-      if (ligand.selectedAtoms({}).length < 10) {
-        throw new Error("The ligand coordinates could not be loaded.");
+      function addLigand(coordinates, color) {
+        const ligand = viewer.addModel(coordinates, "sdf");
+        if (ligand.selectedAtoms({}).length < 10) {
+          throw new Error("The ligand coordinates could not be loaded.");
+        }
+        ligand.setStyle({}, { stick: { color, radius: isPocket ? 0.22 : 0.25 } });
+        return ligand;
       }
-      ligand.setStyle({}, { stick: { color: sceneColors[scene], radius: isPocket ? 0.22 : 0.25 } });
+
+      if (comparison) {
+        const select = viewport.closest("figure").querySelector("[data-pose-select]");
+        const poses = Object.entries(comparison.poses).map(([key, coordinates]) => [
+          key, addLigand(coordinates, key.startsWith("frozen") ? sceneColors.frozen : sceneColors.tuned),
+        ]);
+        function showSelectedPose() {
+          for (const [key, ligand] of poses) {
+            if (key === select.value) ligand.show();
+            else ligand.hide();
+          }
+          viewer.render();
+        }
+        select.addEventListener("change", showSelectedPose);
+        showSelectedPose();
+      } else {
+        addLigand(structures[isPocket ? scene : scene + "Ligand"], sceneColors[scene]);
+      }
       if (isPocket) {
-        const observed = viewer.addModel(structures.observed, "sdf");
+        const observed = viewer.addModel(comparison?.observed ?? structures.observed, "sdf");
         observed.setStyle({}, { stick: { color: "#cabdae", radius: 0.13 } });
         viewer.zoomTo({ model: observed });
-        viewer.zoom(0.74);
+        viewer.zoom(comparison ? 0.62 : 0.74);
       } else {
         viewer.zoomTo();
         viewer.zoom(0.90);
