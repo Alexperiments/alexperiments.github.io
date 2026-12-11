@@ -111,7 +111,8 @@
 
       <section aria-labelledby="training">
         <h2 id="training">Running the fine-tuning and evaluation</h2>
-        <p>With the model and dataset ready, I made two passes over the 15 structures on a RunPod RTX A6000 using AdamW at <code>1e-5</code>. I updated about 354 million parameters across the trunk, diffusion network, and distogram head. The confidence head stayed frozen. I used RF3’s diffusion and distogram losses, with BF16 for the forward pass and FP32 for the rigid alignment in the diffusion loss. I used one recycle and one noise draw per update. All 30 updates took about six minutes and peaked at 11.7 GiB of VRAM. Then I saved the weights and reloaded them for the comparison.</p>
+        <p>I fine-tuned <strong>all of RF3’s structure-prediction weights</strong> across the trunk, diffusion network, and distogram head, for a total of <strong>about 354 million trainable parameters</strong>. The confidence head stayed frozen.</p>
+        <p>I made two passes over the 15 structures on a RunPod RTX A6000 using AdamW at <code>1e-5</code>. I used RF3’s diffusion and distogram losses, with BF16 for the forward pass and FP32 for the rigid alignment in the diffusion loss. I used one recycle and one noise draw per update. All 30 updates took about six minutes and peaked at 11.7 GiB of VRAM. Then I saved the weights and reloaded them for the comparison.</p>
         <p>At prediction time, I gave both versions the same protein sequence, vertebrate sequence alignment, ligand SMILES, and catalytic zinc. I used the crystal coordinates for training and scoring and ran predictions without crystal coordinates or structural templates. I generated three poses per complex from each model at seed 101, with ten recycles and 200 diffusion steps.</p>
       </section>
 
