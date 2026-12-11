@@ -81,6 +81,13 @@ main { position: relative; }
 }
 
 .hero h1 { text-shadow: 0 2px 32px #1a0807b0; }
+.hero-portfolio {
+  display: block;
+  margin-top: clamp(12px, 1.7vw, 22px);
+  color: #ffd499;
+  font-size: clamp(1.6rem, 3.6vw, 3.35rem);
+  letter-spacing: -.035em;
+}
 
 .scroll-arrow {
   position: absolute;
