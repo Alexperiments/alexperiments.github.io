@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b0b">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="What I learned from fine-tuning RoseTTAFold3 and testing whether it recovered better ligand poses.">
+  <title>Getting hands-on with protein–ligand co-folding | Diana Alessandro</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script type="module" src="../../assets/co-folding/article.js"></script>
+</head>
+<body class="article-page">
+  <div class="article-backdrop" aria-hidden="true"></div>
+  <nav class="article-nav" aria-label="Portfolio">
+    <a class="back-to-projects" href="../../#projects">
+      <svg class="circle-arrow" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="22.5" stroke="currentColor" opacity=".24"/>
+        <path d="M24 13v21m-8-8 8 8 8-8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M8 10.1a22.5 22.5 0 0 1 32 0m0 27.8a22.5 22.5 0 0 1-32 0" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>
+      </svg>
+      Back to Projects
+    </a>
+  </nav>
+  <main>
+    <article class="write-up" aria-labelledby="co-folding-title">
+      <header class="write-up-header">
+        <h1 id="co-folding-title">Getting hands-on with protein–ligand co-folding</h1>
+        <p><time datetime="2026-12-11">11 December 2026</time></p>
+      </header>
+
+      <div class="project-intro">
+        <p>I wanted to learn what it takes to fine-tune a protein–ligand co-folding model myself. That meant finding usable crystal structures, getting training to run on a rented GPU, and figuring out how to tell whether the predictions had changed in a useful way. I picked the model and the protein as I went.</p>
+      </div>
+        <section aria-labelledby="model">
+          <h2 id="model">I started with Protenix</h2>
+          <p>I started with Protenix-Tiny because it was small enough to get running quickly. On one CDK2 crystal structure, Tiny and the larger Protenix Base both missed the ligand pose across three seeds. RoseTTAFold3 (RF3) recovered one pose at 1.71 Å that passed the chemistry checks, and it fit on my GPU. That was enough for me to try RF3 next. I could also get the code and weights under BSD-3-Clause, and the checkpoint came with a documented training cutoff of January 2024.</p>
+          <p class="sources"><a target="_blank" rel="noopener noreferrer" href="https://www.rcsb.org/structure/9GNO">CDK2 reference 9GNO</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/RosettaCommons/foundry/blob/production/models/rf3/README.md">RF3 documentation</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/RosettaCommons/foundry/blob/production/LICENSE.md">Foundry license</a></p>
+        </section>
+
+        <section id="targets" aria-labelledby="targets-heading">
+          <h2 id="targets-heading">Finding a protein to train on</h2>
+          <p>Once I had a model to work with, I needed a protein with enough good crystal structures to train and still have examples left to test. I wanted complexes from different papers and ligand series so the split wouldn’t be full of close copies. The RCSB query returned 5,892 polymer-entity hits. I pulled validation and citation data for 2,919 entries and checked the coordinates for 982 entries from the leading candidates.</p>
+          <dl class="filters">
+            <div><dt>Structure and date</dt><dd>I kept human X-ray structures at 2.5 Å resolution or better with at least one nonpolymer. I required deposition and first release after January 2024, using the archive as of 8 December 2026. For the shortlist, I also checked the linked paper’s publication date in Crossref.</dd></div>
+            <div><dt>Ligand quality</dt><dd>The ligand had to be organic, 150–850 Da, and have at least 10 heavy atoms. I required a real-space correlation (RSCC) of at least 0.85 and mean occupancy of at least 0.90. I checked that all expected heavy atoms were present and that the ligand came within 4.5 Å of at least three residues on the target.</dd></div>
+            <div><dt>Binding and duplicates</dt><dd>I left out ligands with recorded covalent links, common cofactors as the scored ligand, and crystallization additives. I kept metal-coordinating ligands. If an entry had several copies of the same ligand, I kept the qualifying copy with the highest RSCC.</dd></div>
+            <div><dt>Novelty and study coverage</dt><dd>I used full InChIKeys to count distinct ligands, Bemis–Murcko scaffolds to group their chemistry, and DOIs to count papers. I grouped ring-free molecules by their connectivity. For KRAS and CA2, I also checked older PDB releases and dropped exact protein–ligand pairs that already appeared together through January 2024, using the Chemical Component Dictionary (CCD) code for the ligand.</dd></div>
+          </dl>
+          <div class="table-wrap">
+            <table>
+              <caption>Shortlist after the historical target–ligand check</caption>
+              <thead><tr><th scope="col">Target</th><th scope="col">Entries</th><th scope="col">Distinct ligands</th><th scope="col">Papers</th><th scope="col">Distinct paper &amp; scaffold subset</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">KRAS</th><td>63</td><td>46</td><td>21</td><td>21</td></tr>
+                <tr><th scope="row">Carbonic anhydrase II (CA2)</th><td>34</td><td>32</td><td>17</td><td>15</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The entry count could be misleading. For the adenosine A2A receptor, one paper accounted for 77 of 87 verified structures. KRAS stood out for its mix of ligands and papers. Carbonic anhydrase II (CA2) was another good candidate, with one polymer entity in every screened entry with a verified post-cutoff paper. The historical check helped catch exact pairs. Ligand aliases, related chemistry, and overlap between research teams were still possible.</p>
+          <p class="sources"><a target="_blank" rel="noopener noreferrer" href="https://search.rcsb.org/">RCSB Search API</a><a target="_blank" rel="noopener noreferrer" href="https://www2.rcsb.org/docs/general-help/ligand-structure-quality-in-pdb-structures">Ligand validation</a><a target="_blank" rel="noopener noreferrer" href="https://www.crossref.org/documentation/retrieve-metadata/rest-api/">Crossref metadata</a></p>
+        </section>
+
+        <section aria-labelledby="switch">
+          <h2 id="switch">Why I switched from KRAS to CA2</h2>
+          <p>I tried KRAS first. Its structures covered different variants and nucleotide states, and some included protein partners. The pretrained model gave me zero usable poses across eight validation complexes. Training just the decoder didn’t change that. Updating the larger structure network brought the median ligand error down from 15.27 to 8.82 Å, and I still had zero usable poses. I moved on and left the KRAS test set untouched.</p>
+          <p>CA2 gave me a better place to start. Pretrained RF3 got three of eight top-ranked validation poses right by my scoring rule, and its median backbone error was 0.18 Å. With some poses already working and others missing, I could see which ones the update helped and which ones it broke.</p>
+          <div class="structure-figures">
+            <figure>
+            <div class="structure-art"><div class="molecule-canvas" data-molecule="ca2" tabindex="0" role="region" aria-label="Interactive human CA2 complex, PDB 9GU7. Drag or use arrow keys to rotate. Scroll or pinch to zoom."></div></div>
+            <figcaption>Human carbonic anhydrase II with its bound ligand and catalytic zinc. <a target="_blank" rel="noopener noreferrer" href="https://www.rcsb.org/3d-view/9GU7/1">9GU7 in RCSB Mol*</a> · <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1021/acsmedchemlett.4c00562">Structure paper</a></figcaption>
+            </figure>
+            <figure>
+            <div class="structure-art"><div class="molecule-canvas" data-molecule="kras" tabindex="0" role="region" aria-label="Interactive KRAS complex, PDB 9E5F. Drag or use arrow keys to rotate. Scroll or pinch to zoom."></div></div>
+            <figcaption>Experimental KRAS complex. <a target="_blank" rel="noopener noreferrer" href="https://www.rcsb.org/3d-view/9E5F/1">9E5F in RCSB Mol*</a> · <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1021/acs.jmedchem.4c02662">Structure paper</a></figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="training" aria-labelledby="training-heading">
+          <h2 id="training-heading">The fine-tuning run on RunPod</h2>
+          <p>I dropped three CA2 entries whose ligand SMILES failed RDKit sanitization and two that used artificial iron-containing catalysts. Before making the split, I grouped structures if they shared a paper DOI, exact ligand, scaffold, or a radius-2 Morgan fingerprint Tanimoto similarity of at least 0.70. That left me with 15 training complexes across four groups, eight validation complexes, and four test complexes across two groups. I kept two related complexes reserved with validation.</p>
+          <p>I made two passes over the 15 structures on a RunPod RTX A6000 using AdamW at <code>1e-5</code>. I updated about 354 million parameters across the trunk, diffusion network, and distogram head. The confidence head stayed frozen. I used RF3’s diffusion and distogram losses, with BF16 for the forward pass and FP32 for the rigid alignment in the diffusion loss. I used one recycle and one noise draw per update. All 30 updates took about six minutes and peaked at 11.7 GiB of VRAM. Then I saved the weights and reloaded them for the comparison.</p>
+          <p>At prediction time I gave both versions the same protein sequence, vertebrate sequence alignment, ligand SMILES, and catalytic zinc. I used the crystal coordinates for training and scoring and ran predictions without crystal coordinates or structural templates. I generated three poses per complex from each model at seed 101, with ten recycles and 200 diffusion steps.</p>
+        </section>
+
+        <section id="results" aria-labelledby="results-heading">
+          <h2 id="results-heading">How the predictions turned out</h2>
+          <p>For scoring, I aligned each predicted protein backbone to the crystal and measured how far the ligand had moved, accounting for equivalent atoms. I counted a pose as usable if the ligand RMSD was at most 2 Å and the pose passed PoseBusters. I ran the same checks on the crystal structures. All four test crystals passed, and one validation crystal failed the aromatic-ring flatness check. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1039/D3SC04185A">PoseBusters paper</a></p>
+          <div class="table-wrap">
+            <table class="result-table">
+              <caption>Paired RoseTTAFold3 pose-recovery results</caption>
+              <colgroup><col></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>
+              <thead>
+                <tr><th scope="col" rowspan="2">Metric</th><th scope="colgroup" colspan="2">Validation</th><th scope="colgroup" colspan="2">Held-out test</th></tr>
+                <tr><th scope="col">Frozen</th><th scope="col">Tuned</th><th scope="col">Frozen</th><th scope="col">Tuned</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Usable top-ranked pose</th><td>3/8</td><td>3/8</td><td>2/4</td><td><strong>1/4</strong></td></tr>
+                <tr><th scope="row">Usable pose among three samples</th><td>5/8</td><td>6/8</td><td>4/4</td><td>2/4</td></tr>
+                <tr><th scope="row">Median top-ranked ligand RMSD</th><td>1.33 Å</td><td>1.71 Å</td><td>1.92 Å</td><td>3.78 Å</td></tr>
+                <tr><th scope="row">Median top-ranked backbone RMSD</th><td>0.18 Å</td><td>0.19 Å</td><td>0.23 Å</td><td>0.24 Å</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figure class="prediction-figure">
+            <div class="panels">
+              <div class="pose-card frozen">
+                <p><span>Frozen RF3</span><span>0.35 Å ligand RMSD</span></p>
+                <div class="molecule-canvas" data-molecule="frozen" tabindex="0" role="region" aria-label="Interactive frozen RF3 ligand pose against crystal 30XX. Drag or use arrow keys to rotate. Scroll or pinch to zoom."></div>
+              </div>
+              <div class="pose-card tuned">
+                <p><span>Fine-tuned RF3</span><span>5.42 Å ligand RMSD</span></p>
+                <div class="molecule-canvas" data-molecule="tuned" tabindex="0" role="region" aria-label="Interactive fine-tuned RF3 ligand pose against crystal 30XX. Drag or use arrow keys to rotate. Scroll or pinch to zoom."></div>
+              </div>
+            </div>
+            <figcaption>Held-out CA2 complex 30XX. Both top-ranked poses are aligned on protein Cα atoms and start at the same viewing angle and scale. Beige sticks mark the crystal ligand, the pale ribbon shows the crystal protein, and purple marks crystal zinc. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1002/cmdc.70390">Structure paper</a></figcaption>
+          </figure>
+          <p class="after-figure">The biggest change was in two test complexes from one paper, 30TA and 30XX. The pretrained model sampled a usable pose for both. After tuning, every sample for either complex was more than 5 Å away from the crystal pose. I saw a different problem on validation example 9T58. The tuned model found a valid pose at 1.07 Å and ranked a 4.64 Å pose first. Looking at all three predictions helped me see when the model missed the pose entirely and when it simply picked the wrong one.</p>
+          <p class="sources"><a target="_blank" rel="noopener noreferrer" href="../../assets/co-folding/ca2-paired-scores.csv" download="ca2-paired-scores.csv">Download the per-complex scores</a></p>
+          <p class="closing">I got through the whole fine-tuning loop and had a checkpoint I could actually run. On this run, I’d use the pretrained checkpoint as the default. I tested four complexes from two groups with one sampling seed, and one test group shared depositors with training. My next step is to put both checkpoints behind a cloud API so I can demo the comparison without SSHing into a GPU pod.</p>
+        </section>
+      <footer>Interactive renders use RCSB PDB coordinates and the saved RF3 predictions. Molecular graphics by <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1093/bioinformatics/btu829">3Dmol.js</a>.</footer>
+    </article>
+  </main>
+</body>
+</html>

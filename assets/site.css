@@ -11,7 +11,7 @@
 body { margin: 0; min-width: 0; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { font: inherit; }
-a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid #ffe4ab; outline-offset: 5px; }
+a:focus-visible, button:focus-visible { outline: 2px solid #ffe4ab; outline-offset: 5px; }
 
 .canvas, .backdrop-shade {
   position: fixed;
@@ -129,53 +129,89 @@ main { position: relative; }
 
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 15px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 22px;
   padding: 0;
   margin: 0;
   list-style: none;
 }
+.project-grid > li:only-child .project { max-width: 500px; }
 
 .project {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 22px;
-  min-height: 220px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: space-between;
+  gap: 18px 14px;
   height: 100%;
-  padding: clamp(22px, 3vw, 32px);
+  min-height: 245px;
+  padding: clamp(22px, 3vw, 33px);
   color: inherit;
-  border: 1px solid #f4d0a837;
-  border-radius: 14px;
-  background: linear-gradient(145deg, #43291999, #160f0cce 67%);
+  border: 1px solid #f4d0a842;
+  border-radius: 23px;
+  background:
+    radial-gradient(ellipse at 86% 108%, #9d542345, transparent 64%),
+    linear-gradient(140deg, #241916b8, #130d0cc7 64%);
+  box-shadow: inset 0 1px #ffebb318, 0 16px 38px #0905055c;
   text-decoration: none;
-  transition: background .25s ease, border-color .25s ease, transform .25s ease;
+  transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
 }
 
-.project:hover {
-  transform: translateY(-4px);
-  background: linear-gradient(145deg, #573420c7, #1a100d);
-  border-color: #efc09592;
+.project:hover, .project:focus-visible {
+  transform: translateY(-3px);
+  border-color: #efc095a6;
+  box-shadow: inset 0 1px #ffebb337, 0 18px 42px #09050585, 0 0 26px #e68d2626;
 }
-.project { cursor: pointer; scroll-margin-top: 85px; }
-.project::-webkit-details-marker { display: none; }
 .project time, .write-up time { color: var(--warm); font: .82rem/1.5 system-ui, sans-serif; }
-.write-up-card-title {
-  padding-right: 20px;
-  font: 400 clamp(1.55rem, 2.3vw, 2.1rem)/1.08 Georgia, "Times New Roman", serif;
-  letter-spacing: -.035em;
+.project time, .project h3 { grid-column: 1 / -1; }
+.project h3 {
+  margin: 0;
+  font: 400 clamp(1.9rem, 2.8vw, 2.7rem)/1.04 Georgia, "Times New Roman", serif;
+  letter-spacing: -.045em;
+  text-wrap: balance;
 }
-.write-up-card-description { color: #e1ccbd; font-size: .95rem; line-height: 1.6; }
-.project-arrow { position: absolute; top: 24px; right: 24px; width: 22px; height: 22px; color: var(--warm); }
-.write-up-slot:has(details[open]) { grid-column: 1 / -1; }
-.write-up-entry[open] > .project { max-width: calc((100% - 30px) / 3); }
-.write-up-entry[open] .project-arrow { transform: rotate(180deg); }
+.project p { margin: 0; color: #e1ccbd; font-size: .94rem; line-height: 1.55; }
+.circle-arrow { display: block; width: 48px; height: 48px; color: #ffd499; }
+.project .circle-arrow {
+  align-self: end;
+  transform: rotate(-90deg);
+  border-radius: 50%;
+  background: #e89a3d12;
+  transition: transform .24s ease, background .24s ease;
+}
+.project:hover .circle-arrow, .project:focus-visible .circle-arrow {
+  transform: translateX(3px) rotate(-90deg);
+  background: #e89a3d2c;
+}
 
+.article-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #100b0b42, #100b0bb5),
+    url("./reading-nebula.jpg") center / cover no-repeat;
+}
+.article-page main { padding: clamp(20px, 4vw, 48px) var(--gutter) clamp(36px, 8vw, 95px); }
+.article-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: max(10px, env(safe-area-inset-top)) var(--gutter) 12px;
+  background: linear-gradient(#100b0bea, #100b0bbb 70%, #100b0b00);
+}
+.back-to-projects {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  color: #fff3e5;
+  text-decoration: none;
+}
+.back-to-projects .circle-arrow { width: 38px; height: 38px; transform: rotate(90deg); }
+.back-to-projects:hover { color: #ffd499; }
 .write-up {
   max-width: 860px;
-  margin: clamp(34px, 7vw, 96px) auto 0;
+  margin: 0 auto;
   padding: clamp(22px, 6vw, 64px);
   color: #ead9ca;
   border: 1px solid #f4d0a837;
@@ -183,14 +219,14 @@ main { position: relative; }
   background: #1d1412c9;
   font: 1rem/1.73 system-ui, sans-serif;
 }
-.write-up h3, .write-up h4 {
+.write-up h1, .write-up h2 {
   margin: 0;
   color: #fff3e5;
   font: 400 clamp(2rem, 5vw, 3.8rem)/1.04 Georgia, "Times New Roman", serif;
   letter-spacing: -.05em;
   text-wrap: balance;
 }
-.write-up h4 { font-size: clamp(1.65rem, 3.5vw, 2.55rem); }
+.write-up h2 { font-size: clamp(1.65rem, 3.5vw, 2.55rem); }
 .write-up section { margin-top: clamp(36px, 6vw, 64px); }
 .write-up a { color: #f4c18b; text-underline-offset: .17em; }
 .write-up a:hover { color: #ffe4ab; }
@@ -241,17 +277,15 @@ main { position: relative; }
 .is-clean .social, .is-clean .hero, .is-clean .projects, .is-clean .backdrop-shade { visibility: hidden; }
 .is-capture .canvas { transition: none; }
 
-@media (width <= 900px) {
-  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .write-up-entry[open] > .project { max-width: calc((100% - 15px) / 2); }
-}
 @media (width <= 580px) {
-  .project-grid { grid-template-columns: minmax(0, 1fr); }
-  .project { min-height: 164px; }
-  .write-up-entry[open] > .project { max-width: none; }
   .write-up .structure-figures, .write-up .panels { grid-template-columns: minmax(0, 1fr); }
   .hero h1 { max-width: 8ch; }
   .scroll-arrow { bottom: max(66px, calc(env(safe-area-inset-bottom) + 53px)); }
+}
+@media (orientation: portrait) {
+  .article-backdrop {
+    background-image: linear-gradient(180deg, #100b0b42, #100b0bb5), url("./reading-nebula-portrait.jpg");
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
