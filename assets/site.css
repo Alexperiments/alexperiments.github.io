@@ -135,54 +135,46 @@ main { position: relative; }
   margin: 0;
   list-style: none;
 }
-.project-grid > li:only-child .project { max-width: 500px; }
-
+/* shadcn/ui image Card and dark neutral palette, in plain CSS.
+   https://ui.shadcn.com/docs/components/base/card#image */
 .project {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: space-between;
-  gap: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 24rem;
   height: 100%;
-  min-height: 245px;
-  padding: clamp(22px, 3vw, 33px);
-  color: inherit;
-  border: 1px solid #f4d0a842;
-  border-radius: 23px;
-  background:
-    radial-gradient(ellipse at 86% 108%, #9d542345, transparent 64%),
-    linear-gradient(140deg, #241916b8, #130d0cc7 64%);
-  box-shadow: inset 0 1px #ffebb318, 0 16px 38px #0905055c;
+  overflow: hidden;
+  padding-bottom: 1.5rem;
+  color: oklch(.985 0 0);
+  background: oklch(.205 0 0);
+  border: 1px solid oklch(1 0 0 / 10%);
+  border-radius: .75rem;
+  box-shadow: 0 1px 3px #0000001a, 0 1px 2px -1px #0000001a;
   text-decoration: none;
-  transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
 }
-
-.project:hover, .project:focus-visible {
-  transform: translateY(-3px);
-  border-color: #efc095a6;
-  box-shadow: inset 0 1px #ffebb337, 0 18px 42px #09050585, 0 0 26px #e68d2626;
+.project img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.project-header { display: grid; gap: .5rem; padding-inline: 1.5rem; }
+.project h3 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1; }
+.project p { margin: 0; color: oklch(.708 0 0); font-size: .875rem; line-height: 1.25rem; }
+.project-footer { margin-top: auto; padding-inline: 1.5rem; }
+.project-footer span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 2.25rem;
+  padding-inline: 1rem;
+  border-radius: .375rem;
+  color: oklch(.205 0 0);
+  background: oklch(.922 0 0);
+  font-size: .875rem;
+  font-weight: 500;
+  transition: background-color .15s ease;
 }
-.project time, .write-up time { color: var(--warm); font: .82rem/1.5 system-ui, sans-serif; }
-.project time, .project h3 { grid-column: 1 / -1; }
-.project h3 {
-  margin: 0;
-  font: 400 clamp(1.9rem, 2.8vw, 2.7rem)/1.04 Georgia, "Times New Roman", serif;
-  letter-spacing: -.045em;
-  text-wrap: balance;
+.project:hover .project-footer span, .project:focus-visible .project-footer span {
+  background: oklch(.922 0 0 / 90%);
 }
-.project p { margin: 0; color: #e1ccbd; font-size: .94rem; line-height: 1.55; }
+.write-up time { color: var(--warm); font: .82rem/1.5 system-ui, sans-serif; }
 .circle-arrow { display: block; width: 48px; height: 48px; color: #ffd499; }
-.project .circle-arrow {
-  align-self: end;
-  transform: rotate(-90deg);
-  border-radius: 50%;
-  background: #e89a3d12;
-  transition: transform .24s ease, background .24s ease;
-}
-.project:hover .circle-arrow, .project:focus-visible .circle-arrow {
-  transform: translateX(3px) rotate(-90deg);
-  background: #e89a3d2c;
-}
 
 .article-backdrop {
   position: fixed;
