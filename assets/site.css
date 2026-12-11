@@ -152,7 +152,7 @@ main { position: relative; }
   box-shadow: 0 1px 3px #0000001a, 0 1px 2px -1px #0000001a;
   text-decoration: none;
 }
-.project img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.project img { aspect-ratio: 16 / 9; object-fit: cover; }
 .project-header { display: grid; gap: .5rem; padding-inline: 1.5rem; }
 .project h3 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1; }
 .project p { margin: 0; color: oklch(.708 0 0); font-size: .875rem; line-height: 1.25rem; }
@@ -219,6 +219,11 @@ main { position: relative; }
   text-wrap: balance;
 }
 .write-up h2 { font-size: clamp(1.65rem, 3.5vw, 2.55rem); }
+.write-up-cover {
+  margin: clamp(24px, 5vw, 40px) 0;
+  border: 1px solid #f4d0a837;
+  border-radius: 10px;
+}
 .write-up section { margin-top: clamp(36px, 6vw, 64px); }
 .write-up a { color: #f4c18b; text-underline-offset: .17em; }
 .write-up a:hover { color: #ffe4ab; }
