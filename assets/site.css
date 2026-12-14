@@ -191,10 +191,11 @@ main { position: relative; }
 .circle-arrow { display: block; width: 48px; height: 48px; color: #ffd499; }
 
 .article-backdrop {
+  --article-shade: linear-gradient(180deg, #100b0b99, #100b0bdb);
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, #100b0b42, #100b0bb5),
+  background: var(--article-shade),
     url("./reading-nebula.jpg") center / cover no-repeat;
 }
 .article-page main { padding: clamp(20px, 4vw, 48px) var(--gutter) clamp(36px, 8vw, 95px); }
@@ -220,9 +221,6 @@ main { position: relative; }
   margin: 0 auto;
   padding: clamp(22px, 6vw, 64px);
   color: #ead9ca;
-  border: 1px solid #f4d0a837;
-  border-radius: 14px;
-  background: #1d1412c9;
   font: 1rem/1.73 system-ui, sans-serif;
 }
 .write-up h1, .write-up h2 {
@@ -294,7 +292,7 @@ main { position: relative; }
 }
 @media (orientation: portrait) {
   .article-backdrop {
-    background-image: linear-gradient(180deg, #100b0b42, #100b0bb5), url("./reading-nebula-portrait.jpg");
+    background-image: var(--article-shade), url("./reading-nebula-portrait.jpg");
   }
 }
 
