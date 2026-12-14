@@ -11,14 +11,9 @@ function updateScene() {
   window.dispatchEvent(new Event('portfolio-visibility-change'));
 }
 
-function scrollTo(element, focus) {
-  focus.focus({preventScroll: true});
-  element.scrollIntoView({behavior: motion.matches ? 'instant' : 'smooth', block: 'start'});
-}
-
-document.querySelector('.scroll-arrow').addEventListener('click', () => scrollTo(projects, heading));
-document.querySelector('.projects-content > .back-to-top').addEventListener('click', () => {
-  scrollTo(hero, document.querySelector('.scroll-arrow'));
+document.querySelector('.scroll-arrow').addEventListener('click', () => {
+  heading.focus({preventScroll: true});
+  projects.scrollIntoView({behavior: motion.matches ? 'instant' : 'smooth', block: 'start'});
 });
 window.addEventListener('scroll', updateScene, {passive: true});
 window.addEventListener('resize', updateScene);

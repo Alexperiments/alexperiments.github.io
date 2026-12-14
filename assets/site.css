@@ -128,7 +128,6 @@ main { position: relative; }
 .projects {
   min-height: 100svh;
   padding: clamp(70px, 11vw, 150px) var(--gutter) clamp(65px, 9vw, 115px);
-  background: linear-gradient(145deg, #100c0ad9 35%, #150e0de5);
 }
 .projects-content { max-width: 1180px; margin-inline: auto; }
 .projects h2 { font-size: clamp(3rem, 7vw, 6rem); margin-bottom: clamp(27px, 5vw, 62px); }
@@ -285,19 +284,6 @@ main { position: relative; }
 .molecule-canvas:focus-visible { outline: 2px solid #ffe4ab; outline-offset: 3px; }
 .molecule-unavailable { display: grid; place-items: center; padding: 1rem; text-align: center; }
 .write-up footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #f4d0a837; }
-
-.back-to-top {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 40px;
-  padding: 9px 5px;
-  color: #f0cba6;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-.back-to-top:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 .is-clean .social, .is-clean .hero, .is-clean .projects, .is-clean .backdrop-shade { visibility: hidden; }
 .is-capture .canvas { transition: none; }
