@@ -187,7 +187,6 @@ main { position: relative; }
 .project:hover .project-footer span, .project:focus-visible .project-footer span {
   background: oklch(.922 0 0 / 90%);
 }
-.project-placeholder { height: auto; margin-top: 22px; padding-top: 1.5rem; min-height: 7rem; }
 .write-up time { color: var(--warm); font: .82rem/1.5 system-ui, sans-serif; }
 .circle-arrow { display: block; width: 48px; height: 48px; color: #ffd499; }
 
