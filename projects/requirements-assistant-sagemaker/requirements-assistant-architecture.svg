@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="596" viewBox="0 0 900 596" role="img" aria-labelledby="title description">
+  <title id="title">The assistant’s architecture</title>
+  <desc id="description">The orchestrator routes the main chat to knowledge Q&amp;A, requirements drafting, or historical coverage checks. Knowledge Q&amp;A and coverage use shared retrieval. Drafting uses examples from the Golden Dataset. The outputs are a cited answer, a draft in Atlassian Confluence, and a coverage report.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L9 4.5L0 9Z" fill="#bba5aa"/>
+    </marker>
+  </defs>
+
+  <rect width="900" height="596" fill="#171416"/>
+  <rect x="22" y="462" width="856" height="112" rx="10" fill="#201a1e" stroke="#58474e"/>
+  <g fill="none" stroke="#bba5aa" stroke-width="1.5" stroke-linejoin="round">
+    <g marker-end="url(#arrow)">
+      <path d="M450 76V102"/>
+      <path d="M450 160V222"/>
+      <path d="M450 191H170V222"/>
+      <path d="M450 191H730V222"/>
+      <path d="M170 266V310"/>
+      <path d="M450 266V310"/>
+      <path d="M730 266V310"/>
+      <path d="M550 396H581V244H561"/>
+      <path d="M59 244H39V444H337V498"/>
+      <path d="M194 525H242"/>
+      <path d="M432 525H462"/>
+      <path d="M652 525H682"/>
+    </g>
+    <path d="M841 244H861V444H337"/>
+  </g>
+
+  <g stroke-width="1.3">
+    <rect x="329" y="22" width="242" height="54" rx="8" fill="#30282c" stroke="#78616a"/>
+    <rect x="329" y="102" width="242" height="58" rx="8" fill="#482e2b" stroke="#e79d85"/>
+    <g fill="#233633" stroke="#759a90">
+      <rect x="59" y="222" width="222" height="44" rx="8"/>
+      <rect x="59" y="310" width="222" height="44" rx="8"/>
+    </g>
+    <g fill="#382d23" stroke="#b69262">
+      <rect x="339" y="222" width="222" height="44" rx="8"/>
+      <rect x="339" y="310" width="222" height="44" rx="8"/>
+      <rect x="350" y="374" width="200" height="44" rx="8"/>
+    </g>
+    <g fill="#342a42" stroke="#a38abf">
+      <rect x="619" y="222" width="222" height="44" rx="8"/>
+      <rect x="619" y="310" width="222" height="44" rx="8"/>
+    </g>
+    <g fill="#30282c" stroke="#78616a">
+      <rect x="45" y="498" width="149" height="54" rx="8"/>
+      <rect x="242" y="498" width="190" height="54" rx="8"/>
+      <rect x="462" y="498" width="190" height="54" rx="8"/>
+      <rect x="682" y="498" width="174" height="54" rx="8"/>
+    </g>
+  </g>
+
+  <g font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#f5ebe6" font-size="16">
+    <g font-weight="bold">
+      <text x="450" y="45">Main chat</text>
+      <text x="450" y="127">Orchestrator</text>
+      <text x="170" y="249">Knowledge Q&amp;A</text>
+      <text x="450" y="249">Requirements drafting</text>
+      <text x="730" y="249">Historical coverage check</text>
+      <text x="450" y="402">Golden Dataset</text>
+      <text x="119.5" y="531">Knowledge bases</text>
+      <text x="337" y="521">Hybrid search</text>
+      <text x="557" y="531">Rank fusion and reranking</text>
+      <text x="769" y="531">Versioned evidence</text>
+    </g>
+    <text x="170" y="338">Answer with citations</text>
+    <text x="450" y="338">Draft in Confluence</text>
+    <text x="730" y="338">Coverage report and rationale</text>
+    <g font-size="13" fill="#dac8cc">
+      <text x="450" y="63">Questions, files, and follow-ups</text>
+      <text x="450" y="146">Identify the task and gather context</text>
+      <text x="337" y="539">Text search · Semantic search</text>
+    </g>
+    <text x="450" y="485" font-size="14" font-weight="bold" fill="#dac8cc">Shared retrieval</text>
+  </g>
+</svg>
