@@ -24,7 +24,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #ffe4ab; outline-offs
 .canvas {
   display: block;
   opacity: 0;
-  transition: filter .65s ease, transform .65s ease, opacity 1s ease;
+  transition: filter .65s ease, transform .65s ease;
 }
 
 .is-ready .canvas { opacity: 1; }
