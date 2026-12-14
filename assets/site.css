@@ -137,6 +137,7 @@ main { position: relative; }
 .project-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  grid-auto-rows: 1fr;
   gap: 22px;
   padding: 0;
   margin: 0;
@@ -159,7 +160,14 @@ main { position: relative; }
   box-shadow: 0 1px 3px #0000001a, 0 1px 2px -1px #0000001a;
   text-decoration: none;
 }
-.project img { aspect-ratio: 16 / 9; object-fit: cover; }
+.project-cover {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
 .project-header { display: grid; gap: .5rem; padding-inline: 1.5rem; }
 .project h3 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1; }
 .project p { margin: 0; color: oklch(.708 0 0); font-size: .875rem; line-height: 1.25rem; }
@@ -180,7 +188,7 @@ main { position: relative; }
 .project:hover .project-footer span, .project:focus-visible .project-footer span {
   background: oklch(.922 0 0 / 90%);
 }
-.project-placeholder { height: auto; padding-top: 1.5rem; min-height: 7rem; }
+.project-placeholder { height: auto; margin-top: 22px; padding-top: 1.5rem; min-height: 7rem; }
 .write-up time { color: var(--warm); font: .82rem/1.5 system-ui, sans-serif; }
 .circle-arrow { display: block; width: 48px; height: 48px; color: #ffd499; }
 
