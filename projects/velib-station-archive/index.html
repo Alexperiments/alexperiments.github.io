@@ -66,14 +66,14 @@
       </header>
       <figure>
         <img class="cover-image" src="./cover.webp" width="1200" height="860" fetchpriority="high" alt="A woman in a striped dress holds a bicycle overhead and reaches toward a butterfly in a vintage Paris bicycle ad.">
-        <figcaption>Cover detail from G. Berni’s Cycles A. Mercier poster, 1880–1900. CC0, Paris Musées / Musée Carnavalet – Histoire de Paris. <a href="https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/cycles-a-mercier-14-rue-de-birague-paris-les-meilleurs-les-meilleur-marche">Collection record</a></figcaption>
+        <figcaption>Cover detail from G. Berni’s Cycles A. Mercier poster, 1880–1900. CC0, Paris Musées / Musée Carnavalet – Histoire de Paris. <a target="_blank" rel="noopener noreferrer" href="https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/cycles-a-mercier-14-rue-de-birague-paris-les-meilleurs-les-meilleur-marche">Collection record</a></figcaption>
       </figure>
 
-      <p class="project-intro">I started collecting Vélib’ data while building <a href="https://d1col8wtlzn2g.cloudfront.net/">roule</a>, a trip planner for Paris’s bike-share network. I wanted to answer two questions. If I leave now, will there still be a bike when I reach the pickup station? Will there be a free dock when I get to the other end?</p>
-      <p>The live feed gave me the latest counts. To train and evaluate forecasts, I needed to know what each station had reported in the past, when I’d collected it, and where the gaps were. <a href="https://data.citybik.es/">CityBikes</a> records changes in bike and dock totals, so a stretch without rows could be a quiet station or a gap in collection. <a href="https://huggingface.co/datasets/angelosaadeh/velib">Angelo Saadeh’s archive on Hugging Face</a> has minute-scale snapshots and a current station table. I also wanted to keep each day’s station metadata and a record of the polls themselves.</p>
-      <p>I’m publishing the archive so anyone can study station availability or test a forecast without collecting the data first. The Hugging Face mirror is published under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL 1.0)</a>.</p>
+      <p class="project-intro">I started collecting Vélib’ data while building <a target="_blank" rel="noopener noreferrer" href="https://d1col8wtlzn2g.cloudfront.net/">roule</a>, a trip planner for Paris’s bike-share network. I wanted to answer two questions. If I leave now, will there still be a bike when I reach the pickup station? Will there be a free dock when I get to the other end?</p>
+      <p>The live feed gave me the latest counts. To train and evaluate forecasts, I needed to know what each station had reported in the past, when I’d collected it, and where the gaps were. <a target="_blank" rel="noopener noreferrer" href="https://data.citybik.es/">CityBikes</a> records changes in bike and dock totals, so a stretch without rows could be a quiet station or a gap in collection. <a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/datasets/angelosaadeh/velib">Angelo Saadeh’s archive on Hugging Face</a> has minute-scale snapshots and a current station table. I also wanted to keep each day’s station metadata and a record of the polls themselves.</p>
+      <p>I’m publishing the archive so anyone can study station availability or test a forecast without collecting the data first. The Hugging Face mirror is published under the <a target="_blank" rel="noopener noreferrer" href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL 1.0)</a>.</p>
 
-      <a class="dataset-banner" href="https://huggingface.co/datasets/Alexperiments/velib-station-archive">
+      <a class="dataset-banner" target="_blank" rel="noopener noreferrer" href="https://huggingface.co/datasets/Alexperiments/velib-station-archive">
         <img src="./hugging-face-preview.png" width="1200" height="648" loading="lazy" decoding="async" alt="Explore Alexperiments/velib-station-archive on Hugging Face">
         <img class="dataset-banner-branding" src="./hugging-face-preview.png" width="1200" height="648" loading="lazy" decoding="async" alt="">
       </a>
@@ -96,14 +96,14 @@
       <section aria-labelledby="collection">
         <h2 id="collection">Collecting and publishing the data</h2>
         <p>I use Amazon EventBridge Scheduler to invoke an AWS Lambda collector every minute for <code>station_status</code> and at midnight UTC for <code>station_information</code>. The collector records when the poll was supposed to run and when it actually began.</p>
-        <p>The source is <a href="https://www.velib-metropole.fr/donnees-open-data-gbfs-du-service-velib-metropole">Vélib’ Métropole’s public General Bikeshare Feed Specification (GBFS) API</a>. Vélib’ Métropole lists the feeds under its Licence Ouverte / Open License. The source data is credited to Smovengo / Syndicat Autolib’ Vélib’ Métropole.</p>
+        <p>The source is <a target="_blank" rel="noopener noreferrer" href="https://www.velib-metropole.fr/donnees-open-data-gbfs-du-service-velib-metropole">Vélib’ Métropole’s public General Bikeshare Feed Specification (GBFS) API</a>. Vélib’ Métropole lists the feeds under its Licence Ouverte / Open License. The source data is credited to Smovengo / Syndicat Autolib’ Vélib’ Métropole.</p>
         <p>The collector stores the original response bytes in Amazon S3, gzip-compressed, along with a SHA-256 checksum and HTTP status. It keeps HTTP error responses too. If the request fails before a response arrives, the attempt log records the failure. Rows from a valid response share a <code>snapshot_id</code> that links them to the heartbeat for the corresponding feed.</p>
         <p>At 01:15 UTC, a second Lambda processes the previous UTC day. It checks the raw response checksums, validates and normalizes the records, and publishes one Zstandard-compressed Parquet file per table. Each file has a JSON manifest with a row count, schema version, checksum, and collection summary. The mirror job checks the Parquet checksums and commits all three tables and their daily manifests together on Hugging Face.</p>
       </section>
 
       <section aria-labelledby="downloads">
         <h2 id="downloads">Downloading the data</h2>
-        <p>CloudFront coverage starts on 25 October 2026. The reliable coverage, after some testing, starts on 30 October 2026, together with the <a href="https://huggingface.co/datasets/Alexperiments/velib-station-archive">Hugging Face mirror</a>.</p>
+        <p>CloudFront coverage starts on 25 October 2026. The reliable coverage, after some testing, starts on 30 October 2026, together with the <a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/datasets/Alexperiments/velib-station-archive">Hugging Face mirror</a>.</p>
         <p>Both hosts use <code>&lt;table&gt;/date=YYYY-MM-DD/data.parquet</code>, with <code>manifest.json</code> beside each daily file. CloudFront also has a catalog at <code>&lt;table&gt;/manifest.json</code> that lists the available dates.</p>
         <p>Hugging Face is the preferred way to access the archive. To load one day of station status, use the <code>datasets</code> package.</p>
         <pre><code class="language-python">from datasets import load_dataset
