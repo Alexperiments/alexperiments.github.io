@@ -10,15 +10,29 @@
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="stylesheet" href="../../assets/site.css?v=bec49984f33d">
   <style>
-    .write-up .cover-image, .dataset-banner img {
+    .write-up .cover-image {
       display: block;
       width: 100%;
       height: auto;
     }
     .dataset-banner {
       display: block;
-      width: calc(100% / 3);
+      position: relative;
+      aspect-ratio: 50 / 9;
+      overflow: hidden;
       margin-block: 1.5rem;
+    }
+    /* Keep the title and branding bands from the same official image. */
+    .dataset-banner img {
+      position: absolute;
+      top: -49%;
+      width: 100%;
+      height: auto;
+    }
+    .dataset-banner .dataset-banner-branding {
+      top: auto;
+      bottom: -28%;
+      mask-image: linear-gradient(to bottom, transparent 79.6%, #000 81.1%);
     }
     .write-up .archive-table td { white-space: normal; }
     .archive-table th[scope="row"] { overflow-wrap: anywhere; }
@@ -61,6 +75,7 @@
 
       <a class="dataset-banner" href="https://huggingface.co/datasets/Alexperiments/velib-station-archive">
         <img src="./hugging-face-preview.png" width="1200" height="648" loading="lazy" decoding="async" alt="Explore Alexperiments/velib-station-archive on Hugging Face">
+        <img class="dataset-banner-branding" src="./hugging-face-preview.png" width="1200" height="648" loading="lazy" decoding="async" alt="">
       </a>
 
       <section aria-labelledby="archive-contents">
