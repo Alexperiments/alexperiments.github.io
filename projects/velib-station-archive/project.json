@@ -1,0 +1,12 @@
+{
+  "title": "Building an open archive of Vélib’ station availability",
+  "description": "How I collect, validate, and publish historical bike and dock availability for Paris’s Vélib’ network.",
+  "date": "2026-12-16",
+  "cover": {
+    "src": "./cover.webp",
+    "alt": "A woman in a striped dress holds a bicycle overhead and reaches toward a butterfly in a vintage Paris bicycle ad.",
+    "width": 1200,
+    "height": 860,
+    "caption": "Cover detail from G. Berni’s Cycles A. Mercier poster, 1880–1900. CC0, Paris Musées / Musée Carnavalet – Histoire de Paris. <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/cycles-a-mercier-14-rue-de-birague-paris-les-meilleurs-les-meilleur-marche\">Collection record</a>"
+  }
+}

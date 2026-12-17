@@ -231,8 +231,10 @@ main { position: relative; }
   text-wrap: balance;
 }
 .write-up h2 { font-size: clamp(1.65rem, 3.5vw, 2.55rem); }
-.write-up-cover {
+.write-up figure.write-up-cover {
   margin: clamp(24px, 5vw, 40px) 0;
+}
+.write-up-cover img {
   border: 1px solid #f4d0a837;
   border-radius: 10px;
 }
@@ -240,6 +242,15 @@ main { position: relative; }
 .write-up a { color: #f4c18b; text-underline-offset: .17em; }
 .write-up a:hover { color: #ffe4ab; }
 .write-up code { color: #f8d8ae; }
+.write-up pre {
+  margin: .85rem 0 1.2rem;
+  padding: .85rem 1rem;
+  border: 1px solid #f4d0a837;
+  border-radius: .4rem;
+  background: #211612;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .write-up .project-intro { font-size: 1.11rem; color: #fff0dc; }
 .write-up .sources, .write-up figcaption, .write-up footer { color: #d7c1af; font-size: .86rem; }
 .write-up .sources { display: flex; flex-wrap: wrap; gap: .3em 1.2em; }
@@ -247,14 +258,37 @@ main { position: relative; }
 .write-up .filters div + div { margin-top: 1em; }
 .write-up dt { color: #fff3e5; font-weight: 650; }
 .write-up dd { margin: 0; }
-.write-up .table-wrap { overflow-x: auto; margin-block: 1.5rem; }
+.write-up .table-wrap { margin-block: 1.5rem; }
+.write-up :is(.table-wrap, .wide-figure) { overflow-x: auto; }
+.write-up :is(.table-wrap, .wide-figure):focus-visible { outline: 2px solid #ffe4ab; outline-offset: 3px; }
+.write-up .wide-figure img { min-width: 37rem; }
 .write-up table { width: 100%; border-collapse: collapse; font-size: .88rem; }
 .write-up caption { padding-bottom: .65rem; color: var(--warm); font-weight: 600; text-align: left; }
-.write-up th, .write-up td { padding: .6em .7em; border-bottom: 1px solid #f4d0a837; text-align: left; }
-.write-up td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.write-up th, .write-up td { padding: .6em .7em; border-bottom: 1px solid #f4d0a837; text-align: left; vertical-align: top; }
+.write-up td { font-variant-numeric: tabular-nums; }
 .write-up .structure-figures, .write-up .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .write-up figure { margin: 1.25rem 0; }
+.write-up figure img { display: block; width: 100%; height: auto; }
 .write-up figcaption { margin-top: .55rem; }
+.dataset-banner {
+  display: block;
+  position: relative;
+  aspect-ratio: 50 / 9;
+  overflow: hidden;
+  margin-block: 1.5rem;
+}
+/* Keep the title and branding bands from the same official image. */
+.dataset-banner img {
+  position: absolute;
+  top: -49%;
+  width: 100%;
+  height: auto;
+}
+.dataset-banner .dataset-banner-branding {
+  top: auto;
+  bottom: -28%;
+  mask-image: linear-gradient(to bottom, transparent 79.6%, #000 81.1%);
+}
 .write-up .pose-card p { margin: 0 0 .45rem; color: #f4dcc7; font-size: .83rem; }
 .write-up .pose-card p span { display: block; }
 .pose-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: .55rem; }

@@ -1,0 +1,11 @@
+{
+  "title": "Building a requirements assistant on AWS",
+  "description": "How I built a requirements assistant with Amazon SageMaker AI, from document ingestion to cited coverage reports.",
+  "cover": {
+    "src": "./mcbee-keysort-reverse.webp",
+    "alt": "Reverse of a McBee Keysort card showing the punch, sort, add, and reporting steps",
+    "width": 1838,
+    "height": 799
+  },
+  "card_description": "How I built an assistant that finds specifications, drafts requirements, and checks coverage with citations."
+}

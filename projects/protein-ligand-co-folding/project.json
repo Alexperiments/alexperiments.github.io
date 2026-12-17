@@ -1,0 +1,12 @@
+{
+  "title": "Getting hands-on with protein–ligand co-folding",
+  "description": "What I learned from fine-tuning RoseTTAFold3 and testing whether it recovered better ligand poses.",
+  "date": "2026-12-11",
+  "cover": {
+    "src": "../../assets/co-folding/card-cover.webp",
+    "alt": "Carbonic anhydrase II with its bound ligand",
+    "width": 640,
+    "height": 360
+  },
+  "module": "../../assets/co-folding/article.js?v=afd5e3eb5674"
+}
