@@ -1,7 +1,7 @@
 {
   "title": "Requirements assistant",
   "card_title": "Requirements<br>assistant",
-  "card_subtitle": "Checking coverage on AWS",
-  "lead": "An AWS assistant that turns specifications into draft requirements with citations.",
+  "card_subtitle": "Multi-agent assistant on AWS",
+  "lead": "Designing a multi-agent RAG system for requirements engineering in regulated domains.",
   "date": "2026-07-14"
 }
