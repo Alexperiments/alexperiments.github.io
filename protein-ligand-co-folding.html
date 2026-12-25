@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Fine-tuning RoseTTAFold3 — Alessandro Diana</title>
+    <meta name="description" content="Specializing a co-folding model for a single drug target in a low-data regime.">
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHN0eWxlPnBhdGh7ZmlsbDojNjMwMEY4fUBtZWRpYShwcmVmZXJzLWNvbG9yLXNjaGVtZTpkYXJrKXtwYXRoe2ZpbGw6Izk2OTBFQ319PC9zdHlsZT48cGF0aCBkPSJNMCAwaDE2djE2SDB6Ii8+PC9zdmc+">
+    <script>
+      (()=>{
+       const root=document.documentElement
+       const key='portfolio-mode-v2'
+       let preference
+       const get=id=>document.getElementById(id)
+       function render(){
+        const dark=preference!=='light'
+        root.dataset.theme=dark?'dark':'light'
+        const toggle=get('theme')
+        if(toggle){
+         toggle.setAttribute('aria-checked',String(dark))
+         toggle.title=dark?'Switch to light mode':'Switch to dark mode'
+        }
+       }
+       function restore(){
+        try{
+         preference=localStorage.getItem(key)
+        }catch{}
+        render()
+       }
+       restore()
+       document.addEventListener('DOMContentLoaded',()=>{
+        render()
+        get('theme').onclick=()=>{
+         preference=root.dataset.theme==='dark'?'light':'dark'
+         try{localStorage.setItem(key,preference)}catch{}
+         render()
+        }
+       })
+       window.addEventListener('pageshow',restore)
+       window.addEventListener('storage',restore)
+      })()
+    </script>
+    <link rel="stylesheet" href="portfolio.css">
+  </head>
+  <body class="detail" data-layout="editorial">
+    <header>
+      <div class="identity">
+        <a draggable="false" href="index.html" class="name" aria-label="Alessandro Diana — Home">Alessandro D<span class="letter"><span class="copy">i</span><svg class="glyph f4" aria-hidden="true" viewBox="0 0 266 850" style="width:0.266em"><g transform="translate(0 850) scale(1 -1)"><path d="M70 0V496H196V0Z"/><path fill="var(--accent)" d="M133 554Q99 554 75.5 576.0Q52 598 52 634Q52 670 75.5 692.0Q99 714 133 714Q168 714 191.0 692.0Q214 670 214 634Q214 598 191.0 576.0Q168 554 133 554Z"/></g></svg></span>ana</a>
+        <a class="availability" draggable="false" href="mailto:jobs.diana_alessandro@pm.me">Open to work</a>
+      </div>
+      <div class="actions">
+        <nav aria-label="Profiles">
+          <a target="_blank" rel="noopener noreferrer" draggable="false" href="https://github.com/Alexperiments" aria-label="GitHub" title="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+          <a target="_blank" rel="noopener noreferrer" draggable="false" href="https://www.linkedin.com/in/alessandro--diana/" aria-label="LinkedIn" title="LinkedIn"><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>LinkedIn</title><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a target="_blank" rel="noopener noreferrer" draggable="false" href="https://huggingface.co/datasets/Alexperiments" aria-label="Hugging Face" title="Hugging Face"><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Hugging Face</title><path d="M1.4446 11.5059c0 1.1021.1673 2.1585.4847 3.1563-.0378-.0028-.0691-.0058-.1058-.0058-.4209 0-.8015.16-1.0704.4512-.3454.3737-.4984.8335-.4316 1.293a1.576 1.576 0 0 0 .2148.5978c-.2319.1864-.4018.4456-.4844.7578-.0646.2448-.131.7543.2149 1.2794a1.4552 1.4552 0 0 0-.0625.1055c-.208.3923-.2207.8372-.0371 1.25.2783.6258.9696 1.1175 2.3126 1.6467.8356.3292 1.5988.5411 1.6056.543 1.1046.2847 2.104.4277 2.969.4277 1.4173 0 2.4754-.3849 3.1525-1.1446 1.538.2651 2.791.1403 3.592.006.6773.7555 1.7332 1.1387 3.1467 1.1387.8649 0 1.8643-.143 2.969-.4278.0068-.0019.77-.2138 1.6056-.543 1.343-.5292 2.0343-1.0208 2.3126-1.6466.1836-.4129.171-.8577-.037-1.25a1.4685 1.4685 0 0 0-.0626-.1056c.346-.525.2795-1.0346.2149-1.2793-.0826-.3122-.2525-.5714-.4844-.7579.11-.1816.1831-.3788.2148-.5977.0669-.4595-.0862-.9193-.4316-1.293-.2688-.2913-.6495-.4513-1.0704-.4513-.0209 0-.0376.0008-.0588.0018.3162-.9966.4846-2.0518.4846-3.1523 0-5.807-4.7362-10.5144-10.5789-10.5144-5.8426 0-10.5788 4.7073-10.5788 10.5144Zm10.5788-9.4831c5.2727 0 9.5476 4.246 9.5476 9.483a9.4201 9.4201 0 0 1-.2696 2.2365c-.0039-.0047-.0079-.011-.0117-.0156-.274-.3255-.6679-.5059-1.1075-.5059-.352 0-.714.1155-1.0763.3438-.2403.1517-.5058.422-.7793.7598-.2534-.3492-.608-.5832-1.0137-.6465a1.5174 1.5174 0 0 0-.2344-.0176c-.9263 0-1.4828.7993-1.6935 1.5177-.1046.2426-.6065 1.3482-1.3614 2.0978-1.1681 1.1601-1.4458 2.3534-.8396 3.6382-.843.1029-1.5836.0927-2.365-.006.5906-1.212.3626-2.4388-.8426-3.6322-.755-.7496-1.2568-1.8552-1.3614-2.0978-.2107-.7184-.7673-1.5177-1.6935-1.5177-.078 0-.1568.0054-.2344.0176-.4057.0633-.7604.2973-1.0137.6465-.2735-.3379-.539-.6081-.7794-.7598-.3622-.2283-.7243-.3438-1.0762-.3438-.4266 0-.8094.171-1.0821.4786a9.4208 9.4208 0 0 1-.2598-2.1936c0-5.237 4.2749-9.483 9.5475-9.483zM8.6443 7.0036c-.4838.0043-.9503.2667-1.1934.7227-.3536.6633-.1006 1.4873.5645 1.84.351.1862.4883-.5261.836-.6485.3107-.1095.841.399 1.0078.086.3536-.6634.1025-1.4874-.5625-1.84a1.3659 1.3659 0 0 0-.6524-.1602Zm6.8403 0c-.2199-.002-.4426.05-.6504.1602-.665.3526-.9181 1.1766-.5645 1.84.1669.313.6971-.1955 1.0079-.086.3476.1224.4867.8347.838.6485.6649-.3527.916-1.1767.5624-1.84-.243-.456-.7096-.7184-1.1934-.7227Zm-9.7565 1.418a.8768.8768 0 0 0-.877.877c0 .4846.3925.877.877.877a.8768.8768 0 0 0 .877-.877.8768.8768 0 0 0-.877-.877zm12.6434 0c-.4845 0-.879.3925-.879.877 0 .4846.3945.877.879.877a.8768.8768 0 0 0 .877-.877.8768.8768 0 0 0-.877-.877zM8.7927 11.459c-.179-.003-.2793.1107-.2793.416 0 .8097.3874 2.125 1.4279 2.924.207-.7123 1.3453-1.2832 1.5079-1.2012.2315.1167.2191.4417.6074.7266.3884-.285.374-.6098.6056-.7266.1627-.082 1.3009.4889 1.5079 1.2012 1.0404-.799 1.4278-2.1144 1.4278-2.924 0-1.2212-1.583.6402-3.5413.6485-1.4686-.0061-2.7266-1.0558-3.2639-1.0645zM4.312 14.4768c.5792.365 1.6964 2.2751 2.1056 3.0177.1371.2488.371.3536.582.3536.4188 0 .7465-.4138.0391-.9395-1.0636-.791-.6914-2.0846-.1836-2.1642a.4302.4302 0 0 1 .0664-.004c.4616 0 .666.7892.666.7892s.5959 1.4898 1.6213 2.508c.942.9356 1.062 1.703.4961 2.6661-.0164-.004-.0159.0236-.1484.2149-.1853.2673-.4322.4688-.7188.6152-.5062.2269-1.1397.2696-1.7833.2696-1.037 0-2.1017-.1824-2.6975-.336-.0293-.0075-3.6505-.9567-3.1916-1.8224.0771-.1454.2033-.2031.3633-.2031.6463 0 1.823.9551 2.3283.9551.113 0 .196-.0865.2285-.2031.2249-.8045-3.2787-1.0522-2.9846-2.1642.0519-.1967.193-.2757.3907-.2754.854 0 2.7704 1.4923 3.172 1.4923.0307 0 .0525-.0085.0645-.0274.2012-.3227.1096-.5865-1.3087-1.4395-1.4182-.8533-2.4315-1.329-1.8653-1.9416.0651-.0707.1574-.1015.2695-.1015.8611.0002 2.8948 1.84 2.8948 1.84s.5487.5683.8809.5683c.0762 0 .1416-.0315.1855-.1054.2355-.3946-2.1858-2.2183-2.3224-2.971-.0926-.51.0641-.7676.3555-.7676-.0006.008.1701-.0285.4942.1759zm16.2257.5918c-.1366.7526-2.5579 2.5764-2.3224 2.9709.044.074.1092.1055.1855.1055.3321 0 .881-.5684.881-.5684s2.0336-1.8397 2.8947-1.84c.1121 0 .2044.0308.2695.1016.5662.6125-.447 1.0882-1.8653 1.9415-1.4183.853-1.51 1.1168-1.3087 1.4396.012.0188.0337.0273.0644.0273.4016 0 2.3181-1.4923 3.1721-1.4923.1977-.0002.3388.0787.3907.2754.294 1.112-3.2095 1.3597-2.9846 2.1642.0325.1166.1156.2032.2285.2032.5054 0 1.682-.9552 2.3283-.9552.16 0 .2862.0577.3633.2032.459.8656-3.1623 1.8149-3.1916 1.8224-.5958.1535-1.6605.336-2.6975.336-.6351 0-1.261-.0409-1.7638-.2599-.2949-.1472-.5488-.3516-.7383-.625-.0411-.0682-.1026-.1476-.1426-.205-.5726-.9679-.455-1.7371.4903-2.676 1.0254-1.0182 1.6212-2.508 1.6212-2.508s.2044-.7891.666-.7891a.4318.4318 0 0 1 .0665.0039c.5078.0796.88 1.3732-.1836 2.1642-.7074.5257-.3797.9395.039.9395.211 0 .445-.1047.5821-.3535.4092-.7426 1.5264-2.6527 2.1056-3.0178.5588-.3524.99-.1816.8497.5918z"/></svg></a>
+        </nav>
+        <div class="theme-tools">
+          <button type="button" id="theme" role="switch" aria-label="Dark mode" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path class="moon" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <h1>Fine-tuning RoseTTAFold3</h1>
+      <time class="project-date" datetime="2026-12-11">11 Dec 2026</time>
+      <p class="lead">Specializing a co-folding model for a single drug target in a low-data regime.</p>
+      <div class="story">
+        <article>
+<p>General-purpose co-folding models predict 3D protein–ligand complexes directly from sequence and chemistry, without needing a pre-solved crystal pocket. In a real drug-discovery campaign, though, you rarely care about all proteins, you care about getting one target right, often with only a handful of proprietary crystal structures.</p>
+<p>Here I test whether fine-tuning an open co-folding model on just 15 complexes of human carbonic anhydrase II (CA2) can beat the frozen baseline on unseen ligands, all within $15 of rented GPU compute. The code to reproduce the benchmark is available on <a href="https://github.com/Alexperiments/cofold-finetuning" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+
+<h2 id="model-selection">Model selection</h2>
+<p>For this project, I wanted to experiment hands-on with a state-of-the-art open model routinely used in industry and research. The <a href="https://github.com/BEAM-Labs/FoldBench" target="_blank" rel="noopener noreferrer">FoldBench leaderboard</a> offers a public comparison<sup><a href="#ref-1" aria-label="Reference 1">[1]</a></sup>, and <a href="https://github.com/RosettaCommons/foundry/blob/production/models/rf3/README.md" target="_blank" rel="noopener noreferrer">RoseTTAFold3 (RF3)</a><sup><a href="#ref-2" aria-label="Reference 2">[2]</a></sup> stood out as the best model overall after the closed model AlphaFold3 from DeepMind.</p>
+<p>This open model is the latest iteration of <a href="https://www.science.org/doi/10.1126/science.abj8754" target="_blank" rel="noopener noreferrer">RoseTTAFold</a>, the model developed by David Baker’s lab at the Institute for Protein Design in response to AlphaFold2’s breakthrough at CASP14 in 2020.</p>
+<p>Fine-tuning this model fits comfortably within the 48 GB of VRAM on the RTX A6000 GPU I rented from <a href="https://www.runpod.io/" target="_blank" rel="noopener noreferrer">RunPod</a> for these experiments.</p>
+<p>Below is a high-level schema to familiarize yourself with the model’s architecture and build some vocabulary before delving into the details of fine-tuning. It’s interactive—you can click on any block to inspect it.</p>
+
+<figure class="data-figure rf-schema" aria-label="RoseTTAFold3 architecture">
+  <div class="rf-schema-header">
+    <span class="rf-schema-title">RoseTTAFold3 · Architecture</span>
+    <div class="rf-schema-legend">
+      <span class="rf-legend-item"><span class="rf-legend-swatch" style="background:var(--rf-chart-1)"></span>Trunk</span>
+      <span class="rf-legend-item"><span class="rf-legend-swatch" style="background:var(--rf-chart-2)"></span>Diffusion</span>
+      <span class="rf-legend-item"><span class="rf-legend-swatch" style="background:var(--rf-chart-4)"></span>Confidence</span>
+    </div>
+  </div>
+  <div class="rf-schema-viewport" tabindex="0" role="region" aria-label="RoseTTAFold3 architecture. Click or press Enter on any block to inspect.">
+    <svg viewBox="0 0 580 618" role="img" aria-label="RoseTTAFold3 architecture">
+      <defs>
+        <marker id="rf3-gen-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 1 L 7 4 L 1 7 z" fill="var(--rf-muted)"/>
+        </marker>
+        <marker id="rf3-gen-arr-1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 1 L 7 4 L 1 7 z" fill="var(--rf-chart-1)"/>
+        </marker>
+        <marker id="rf3-gen-arr-2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 1 L 7 4 L 1 7 z" fill="var(--rf-chart-2)"/>
+        </marker>
+        <marker id="rf3-gen-arr-s" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 1 L 7 4 L 1 7 z" fill="var(--rf-success)"/>
+        </marker>
+      </defs>
+      <rect x="4" y="4" width="572" height="90" fill="none" stroke="var(--rf-border)" stroke-dasharray="4 3" stroke-width="1.2"/>
+      <text class="rf-stage" x="14" y="24" style="fill:var(--rf-fg)">Inputs</text>
+      <rect x="64" y="120" width="512" height="206" fill="none" stroke="var(--rf-border)" stroke-dasharray="4 3" stroke-width="1.2"/>
+      <text class="rf-stage" x="74" y="140" style="fill:var(--rf-chart-1)">Trunk (R recycles)</text>
+      <rect x="4" y="366" width="572" height="128" fill="none" stroke="var(--rf-border)" stroke-dasharray="4 3" stroke-width="1.2"/>
+      <text class="rf-stage" x="14" y="386" style="fill:var(--rf-chart-2)">Diffusion (T steps)</text>
+      <rect x="4" y="520" width="572" height="92" fill="none" stroke="var(--rf-border)" stroke-dasharray="4 3" stroke-width="1.2"/>
+      <text class="rf-stage" x="14" y="540" style="fill:var(--rf-chart-4)">Rank</text>
+      <path d="M 221 82 V 107 H 149 V 150" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" marker-end="url(#rf3-gen-arr)"/>
+      <path d="M 363 82 V 107 H 221" stroke="var(--rf-muted)" stroke-width="1.4" fill="none"/>
+      <path d="M 503 82 V 107 H 363" stroke="var(--rf-muted)" stroke-width="1.4" fill="none"/>
+      <path d="M 149 206 V 226" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" marker-end="url(#rf3-gen-arr)"/>
+      <path d="M 222 256 H 248" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" marker-end="url(#rf3-gen-arr)"/>
+      <path d="M 290 284 V 302 H 149 V 286" stroke="var(--rf-chart-1)" stroke-width="1.4" fill="none" marker-end="url(#rf3-gen-arr-1)"/>
+      <text class="rf-edge" x="220" y="319" text-anchor="middle" style="fill:var(--rf-chart-1)">R×</text>
+      <path d="M 414 218 H 436" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" marker-end="url(#rf3-gen-arr)"/>
+      <path d="M 332 284 V 346 H 290 V 396" stroke="var(--rf-chart-1)" stroke-width="1.6" fill="none" marker-end="url(#rf3-gen-arr-1)"/>
+      <text class="rf-edge" x="344" y="350" text-anchor="start" style="fill:var(--rf-chart-1)">1D+2D</text>
+      <path d="M 36 82 V 396" stroke="var(--rf-chart-2)" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#rf3-gen-arr-2)"/>
+      <text class="rf-edge" x="48" y="350" text-anchor="start">3D atoms</text>
+      <path d="M 184 426 H 203" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" marker-end="url(#rf3-gen-arr)"/>
+      <path d="M 375 426 H 394" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" marker-end="url(#rf3-gen-arr)"/>
+      <path d="M 466 454 V 472 H 99 V 456" stroke="var(--rf-chart-2)" stroke-width="1.4" fill="none" marker-end="url(#rf3-gen-arr-2)"/>
+      <text class="rf-edge" x="290" y="487" text-anchor="middle" style="fill:var(--rf-chart-2)">T×</text>
+      <path d="M 526 454 V 507 H 99 V 550" stroke="var(--rf-chart-2)" stroke-width="1.5" fill="none" marker-end="url(#rf3-gen-arr-2)"/>
+      <path d="M 184 576 H 203" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" marker-end="url(#rf3-gen-arr)"/>
+      <path d="M 375 576 H 394" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" marker-end="url(#rf3-gen-arr)"/>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Initial 3D noise" data-desc="Random atom coordinates denoised over T steps.">
+        <rect class="box" x="14" y="34" width="130" height="48" fill="var(--rf-card)" stroke="var(--rf-chart-2)" stroke-dasharray="3 2" stroke-width="1.4"/>
+        <text x="79" y="63" text-anchor="middle">3D Noise</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Polymers + MSA" data-desc="Protein, DNA, and RNA sequences with alignments.">
+        <rect class="box" x="156" y="34" width="130" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="221" y="63" text-anchor="middle">Polymers</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Ligands" data-desc="Bond graphs and reference conformers, one token per heavy atom.">
+        <rect class="box" x="298" y="34" width="130" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="363" y="63" text-anchor="middle">Ligands</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Ions &amp; cofactors" data-desc="Metal ions and cofactors at atomic resolution.">
+        <rect class="box" x="440" y="34" width="126" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="503" y="63" text-anchor="middle">Ions</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Input embedder" data-desc="Encodes chemistry, bonds, and conformers into 1D+2D features.">
+        <rect class="box" x="76" y="152" width="146" height="54" fill="var(--rf-card)" stroke="var(--rf-chart-1)" stroke-width="1.4"/>
+        <text x="149" y="184" text-anchor="middle">Embedder</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="MSA &amp; templates" data-desc="Injects evolutionary couplings and template distances.">
+        <rect class="box" x="76" y="228" width="146" height="56" fill="var(--rf-card)" stroke="var(--rf-chart-1)" stroke-width="1.4"/>
+        <text x="149" y="261" text-anchor="middle">MSA</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Pairformer stack" data-desc="Refines 1D token and 2D pair states across R recycles.">
+        <rect class="box" x="250" y="152" width="164" height="132" fill="var(--rf-card)" stroke="var(--rf-chart-1)" stroke-width="1.6"/>
+        <text x="332" y="214" text-anchor="middle">Pairformer</text>
+        <text class="rf-sub" x="332" y="233" text-anchor="middle">48 blocks</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Distogram head" data-desc="Predicts binned pairwise distances from the pair grid.">
+        <rect class="box" x="438" y="191" width="126" height="54" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="501" y="223" text-anchor="middle">Distogram</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Atom encoder" data-desc="Encodes noisy 3D coordinates into token embeddings.">
+        <rect class="box" x="14" y="398" width="170" height="56" fill="var(--rf-card)" stroke="var(--rf-chart-2)" stroke-width="1.4"/>
+        <text x="99" y="431" text-anchor="middle">Atom Encoder</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Diffusion transformer" data-desc="Denoises token states conditioned on trunk 1D+2D features.">
+        <rect class="box" x="205" y="398" width="170" height="56" fill="var(--rf-card)" stroke="var(--rf-chart-2)" stroke-width="1.4"/>
+        <text x="290" y="422" text-anchor="middle">Diffusion TF</text>
+        <text class="rf-sub" x="290" y="441" text-anchor="middle">24 blocks</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Atom decoder" data-desc="Maps denoised tokens back to 3D atom coordinates.">
+        <rect class="box" x="396" y="398" width="170" height="56" fill="var(--rf-card)" stroke="var(--rf-chart-2)" stroke-width="1.4"/>
+        <text x="481" y="431" text-anchor="middle">Atom Decoder</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Sampled complexes" data-desc="Full-atom 3D coordinates for K generated samples.">
+        <rect class="box" x="14" y="552" width="170" height="48" fill="var(--rf-card)" stroke="var(--rf-chart-2)" stroke-width="1.4"/>
+        <text x="99" y="581" text-anchor="middle">3D Complex</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Confidence head" data-desc="Scores local accuracy, interface quality, and clashes.">
+        <rect class="box" x="205" y="552" width="170" height="48" fill="var(--rf-card)" stroke="var(--rf-chart-4)" stroke-width="1.4"/>
+        <text x="290" y="581" text-anchor="middle">Confidence</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Ranked pose" data-desc="Picks the highest-scoring complex from K samples.">
+        <rect class="box" x="396" y="552" width="170" height="48" fill="var(--rf-card)" stroke="var(--rf-chart-4)" stroke-width="1.4"/>
+        <text x="481" y="581" text-anchor="middle">Top Pose</text>
+      </g>
+    </svg>
+  </div>
+  <div class="rf-inspector" aria-live="polite">
+    <span class="rf-inspector-title">Click any block to inspect</span>
+    <p class="rf-inspector-desc">Trunk reasons in 1D+2D, diffusion builds 3D atoms, and confidence ranks samples.</p>
+  </div>
+</figure>
+
+<p>The training cutoff for this model is January 2024, which guides the dataset split for training, validation, and testing. I need to prevent data leakage; more on that in the next section.</p>
+
+<h2 id="protein-selection">Protein selection</h2>
+<p>I needed a protein with enough good crystal structures to train and test on. Ideally, the complexes would come from different papers and ligand series to improve diversity and avoid obvious leakage. My query to the <a href="https://search.rcsb.org/" target="_blank" rel="noopener noreferrer">RCSB Search API</a> returned 5,892 polymer-entity hits. I pulled validation and citation data for 2,919 entries and checked the coordinates for 982 entries from the leading candidates.</p>
+<ul>
+  <li>I kept human X-ray structures at 2.5 Å resolution or better with at least one nonpolymer. That gave me a starting point for judging ligand geometry alongside the ligand-specific checks.</li>
+  <li>The ligand had to be organic, weigh 150–850 Da, and have at least 10 heavy atoms to filter out very small fragments. I required a <a href="https://www.rcsb.org/docs/general-help/ligand-structure-quality-in-pdb-structures" target="_blank" rel="noopener noreferrer">real-space correlation coefficient (RSCC)</a> of at least 0.85 to favor ligands that fit the experimental electron density, and a mean occupancy of at least 0.90 to favor ligands modeled at near-full occupancy. I checked that all expected heavy atoms were present and that the ligand came within 4.5 Å of at least three target residues to make sure it made contacts.</li>
+  <li>I left out ligands with recorded covalent links, common cofactors as the scored ligand, and crystallization additives.</li>
+  <li>I kept metal-coordinating ligands. Metal coordination makes the problem harder, but excluding those ligands would remove relevant binding modes for targets like CA2, where some ligands bind the catalytic zinc.</li>
+  <li>I required both deposition and first release on or after 1 February 2024. That excludes the entire month of the latest documented <a href="https://github.com/RosettaCommons/foundry/blob/production/models/rf3/README.md" target="_blank" rel="noopener noreferrer">RF3 training cutoff</a> (January 2024), the latest cutoff among the checkpoints I used. For the shortlist, I also checked linked publication dates through <a href="https://www.crossref.org/documentation/retrieve-metadata/rest-api/" target="_blank" rel="noopener noreferrer">Crossref</a> and dropped exact target–ligand pairs already in the PDB through January 2024.</li>
+</ul>
+<p>To keep the shortlist diverse, I took the qualifying copy with the highest RSCC when an entry contained several copies of the same ligand. I used full InChIKeys to count distinct ligands, Bemis–Murcko scaffolds to group their chemistry<sup><a href="#ref-3" aria-label="Reference 3">[3]</a></sup>, and DOIs to count papers. I grouped ring-free molecules by their connectivity.</p>
+<p>Two proteins stood out.</p>
+<div class="data-figure">
+  <h3 id="shortlist-title">Target shortlist</h3>
+  <table aria-labelledby="shortlist-title">
+    <caption><span>Table 01</span>Shortlist after the historical target–ligand check.</caption>
+    <thead>
+      <tr><th scope="col">Target</th><th scope="col">Entries</th><th scope="col">Distinct ligands</th><th scope="col">Papers</th><th scope="col">Distinct paper and scaffold subset</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">KRAS</th><td>63</td><td>46</td><td>21</td><td>21</td></tr>
+      <tr><th scope="row">Carbonic anhydrase II (CA2)</th><td>34</td><td>32</td><td>17</td><td>15</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="structure-figures">
+  <figure class="data-figure">
+    <div class="structure-art"><div class="molecule-canvas" data-molecule="ca2" tabindex="0" role="region" aria-label="Interactive human CA2 complex, PDB 9GU7. Drag or use arrow keys to rotate. Scroll or pinch to zoom."></div></div>
+    <figcaption><span>Fig. 01</span>Human carbonic anhydrase II with its bound ligand and catalytic zinc (rendered interactively with 3Dmol.js<sup><a href="#ref-10" aria-label="Reference 10">[10]</a></sup>). <a target="_blank" rel="noopener noreferrer" href="https://www.rcsb.org/3d-view/9GU7/1">9GU7 in RCSB Mol*</a><sup><a href="#ref-4" aria-label="Reference 4">[4]</a></sup></figcaption>
+  </figure>
+  <figure class="data-figure">
+    <div class="structure-art"><div class="molecule-canvas" data-molecule="kras" tabindex="0" role="region" aria-label="Interactive KRAS complex, PDB 9E5F. Drag or use arrow keys to rotate. Scroll or pinch to zoom."></div></div>
+    <figcaption><span>Fig. 02</span>Experimental KRAS complex. <a target="_blank" rel="noopener noreferrer" href="https://www.rcsb.org/3d-view/9E5F/1">9E5F in RCSB Mol*</a><sup><a href="#ref-5" aria-label="Reference 5">[5]</a></sup></figcaption>
+  </figure>
+</div>
+<p>To validate these proteins, I then ran frozen RF3 on some of their complexes. On the eight KRAS validation complexes, RF3 had trouble with the binding pocket and the median backbone error was 5.35 Å. I left KRAS there. CA2 gave me a better starting point: three of eight top-ranked poses were within 2 Å of the crystal ligand and passed PoseBusters<sup><a href="#ref-6" aria-label="Reference 6">[6]</a></sup>.</p>
+<div class="data-figure">
+  <h3 id="validation-title">Frozen RF3 on validation complexes</h3>
+  <table aria-labelledby="validation-title">
+    <caption><span>Table 02</span>Baseline pose recovery on the eight validation complexes per target.</caption>
+    <thead>
+      <tr><th scope="col">Metric</th><th scope="col">KRAS</th><th scope="col">CA2</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Usable top-ranked pose</th><td>0/8</td><td><strong>3/8</strong></td></tr>
+      <tr><th scope="row">Usable pose among three samples</th><td>0/8</td><td><strong>5/8</strong></td></tr>
+      <tr><th scope="row">Median top-ranked ligand RMSD</th><td>15.27 Å</td><td><strong>1.33 Å</strong></td></tr>
+      <tr><th scope="row">Median top-ranked backbone RMSD</th><td>5.35 Å</td><td><strong>0.18 Å</strong></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="dataset-preparation">Dataset preparation</h2>
+<p>I dropped three complexes whose ligand SMILES failed <a href="https://www.rdkit.org/docs/RDKit_Book.html#molecular-sanitization" target="_blank" rel="noopener noreferrer">RDKit sanitization</a> (<a href="https://www.rcsb.org/structure/9GFV" target="_blank" rel="noopener noreferrer">9GFV</a>, <a href="https://www.rcsb.org/structure/9GFW" target="_blank" rel="noopener noreferrer">9GFW</a>, <a href="https://www.rcsb.org/structure/9GFX" target="_blank" rel="noopener noreferrer">9GFX</a>) and two iron-containing artificial catalysts (<a href="https://www.rcsb.org/structure/9F2E" target="_blank" rel="noopener noreferrer">9F2E</a>, <a href="https://www.rcsb.org/structure/9F2F" target="_blank" rel="noopener noreferrer">9F2F</a>), and set two aside to prevent validation leakage. Before making the split, I grouped structures if they shared a paper DOI, exact ligand, scaffold, or a radius-2 Morgan fingerprint Tanimoto similarity of at least 0.70<sup><a href="#ref-7" aria-label="Reference 7">[7]</a></sup>. That left me with 15 training complexes across four groups, eight validation complexes, and four test complexes across two groups.</p>
+<div class="data-figure">
+  <h3 id="split-title">CA2 dataset split</h3>
+  <table class="text-table split-table" aria-labelledby="split-title">
+    <caption><span>Table 03</span>Entries are linked to RCSB PDB, with similarity groups separated by ·.</caption>
+    <thead>
+      <tr><th scope="col">Split</th><th scope="col">Complexes</th><th scope="col">Groups</th><th scope="col">PDB entries</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Training</th>
+        <td>15</td>
+        <td>4</td>
+        <td class="pdb-list"><a href="https://www.rcsb.org/structure/9FJQ" target="_blank" rel="noopener noreferrer">9FJQ</a>, <a href="https://www.rcsb.org/structure/9FJV" target="_blank" rel="noopener noreferrer">9FJV</a><span class="cluster-sep" aria-hidden="true">·</span><a href="https://www.rcsb.org/structure/30EN" target="_blank" rel="noopener noreferrer">30EN</a>, <a href="https://www.rcsb.org/structure/30EO" target="_blank" rel="noopener noreferrer">30EO</a><span class="cluster-sep" aria-hidden="true">·</span><a href="https://www.rcsb.org/structure/29TB" target="_blank" rel="noopener noreferrer">29TB</a>, <a href="https://www.rcsb.org/structure/9FAI" target="_blank" rel="noopener noreferrer">9FAI</a>, <a href="https://www.rcsb.org/structure/9FPQ" target="_blank" rel="noopener noreferrer">9FPQ</a>, <a href="https://www.rcsb.org/structure/9FPR" target="_blank" rel="noopener noreferrer">9FPR</a>, <a href="https://www.rcsb.org/structure/9FPS" target="_blank" rel="noopener noreferrer">9FPS</a>, <a href="https://www.rcsb.org/structure/9FPT" target="_blank" rel="noopener noreferrer">9FPT</a>, <a href="https://www.rcsb.org/structure/9P0W" target="_blank" rel="noopener noreferrer">9P0W</a><span class="cluster-sep" aria-hidden="true">·</span><a href="https://www.rcsb.org/structure/9HNX" target="_blank" rel="noopener noreferrer">9HNX</a>, <a href="https://www.rcsb.org/structure/9HQ3" target="_blank" rel="noopener noreferrer">9HQ3</a>, <a href="https://www.rcsb.org/structure/9I29" target="_blank" rel="noopener noreferrer">9I29</a>, <a href="https://www.rcsb.org/structure/9RAY" target="_blank" rel="noopener noreferrer">9RAY</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Validation</th>
+        <td>8</td>
+        <td>6</td>
+        <td class="pdb-list"><a href="https://www.rcsb.org/structure/9G38" target="_blank" rel="noopener noreferrer">9G38</a><span class="cluster-sep" aria-hidden="true">·</span><a href="https://www.rcsb.org/structure/31FJ" target="_blank" rel="noopener noreferrer">31FJ</a>, <a href="https://www.rcsb.org/structure/31FK" target="_blank" rel="noopener noreferrer">31FK</a><span class="cluster-sep" aria-hidden="true">·</span><a href="https://www.rcsb.org/structure/9H0W" target="_blank" rel="noopener noreferrer">9H0W</a><span class="cluster-sep" aria-hidden="true">·</span><a href="https://www.rcsb.org/structure/9T57" target="_blank" rel="noopener noreferrer">9T57</a>, <a href="https://www.rcsb.org/structure/9T58" target="_blank" rel="noopener noreferrer">9T58</a><span class="cluster-sep" aria-hidden="true">·</span><a href="https://www.rcsb.org/structure/29SZ" target="_blank" rel="noopener noreferrer">29SZ</a><span class="cluster-sep" aria-hidden="true">·</span><a href="https://www.rcsb.org/structure/9GU7" target="_blank" rel="noopener noreferrer">9GU7</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Held-out test</th>
+        <td>4</td>
+        <td>2</td>
+        <td class="pdb-list"><a href="https://www.rcsb.org/structure/30TA" target="_blank" rel="noopener noreferrer">30TA</a>, <a href="https://www.rcsb.org/structure/30XX" target="_blank" rel="noopener noreferrer">30XX</a><span class="cluster-sep" aria-hidden="true">·</span><a href="https://www.rcsb.org/structure/9SNB" target="_blank" rel="noopener noreferrer">9SNB</a>, <a href="https://www.rcsb.org/structure/9SNC" target="_blank" rel="noopener noreferrer">9SNC</a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="first-finetuning-run">First fine-tuning run</h2>
+<p>I fine-tuned <strong>all of RF3’s structure-prediction weights</strong> across the trunk, diffusion network, and distogram head, for a total of <strong>about 354 million trainable parameters</strong>. The confidence head stayed frozen.</p>
+
+<figure class="data-figure rf-schema" aria-label="RoseTTAFold3 full fine-tuning">
+  <div class="rf-schema-header">
+    <span class="rf-schema-title">First run · Full fine-tuning</span>
+    <div class="rf-schema-legend">
+      <span class="rf-legend-item"><span class="rf-legend-swatch" style="background:var(--rf-chart-2)"></span>Retrained (354M)</span>
+      <span class="rf-legend-item"><span class="rf-legend-swatch" style="background:var(--rf-muted)"></span>Frozen</span>
+    </div>
+  </div>
+  <div class="rf-schema-viewport" tabindex="0" role="region" aria-label="RoseTTAFold3 full fine-tuning. Click or press Enter on any block to inspect.">
+    <svg viewBox="0 0 580 618" role="img" aria-label="RoseTTAFold3 full fine-tuning">
+      <defs>
+        <marker id="rf3-full-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 1 L 7 4 L 1 7 z" fill="var(--rf-muted)"/>
+        </marker>
+        <marker id="rf3-full-arr-1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 1 L 7 4 L 1 7 z" fill="var(--rf-chart-1)"/>
+        </marker>
+        <marker id="rf3-full-arr-2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 1 L 7 4 L 1 7 z" fill="var(--rf-chart-2)"/>
+        </marker>
+        <marker id="rf3-full-arr-s" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 1 L 7 4 L 1 7 z" fill="var(--rf-success)"/>
+        </marker>
+      </defs>
+      <rect x="4" y="4" width="572" height="90" fill="none" stroke="var(--rf-border)" stroke-dasharray="4 3" stroke-width="1.2" opacity="0.55"/>
+      <text class="rf-stage" x="14" y="24" style="fill:var(--rf-muted)" opacity="0.55">Inputs</text>
+      <rect x="64" y="120" width="512" height="206" fill="none" stroke="var(--rf-chart-2)" stroke-dasharray="4 3" stroke-width="1.2"/>
+      <text class="rf-stage" x="74" y="140" style="fill:var(--rf-chart-2)">Trunk · Retrained</text>
+      <rect x="4" y="366" width="572" height="128" fill="none" stroke="var(--rf-chart-2)" stroke-dasharray="4 3" stroke-width="1.2"/>
+      <text class="rf-stage" x="14" y="386" style="fill:var(--rf-chart-2)">Diffusion · Retrained</text>
+      <rect x="4" y="520" width="572" height="92" fill="none" stroke="var(--rf-border)" stroke-dasharray="4 3" stroke-width="1.2" opacity="0.55"/>
+      <text class="rf-stage" x="14" y="540" style="fill:var(--rf-muted)" opacity="0.55">Rank · Frozen</text>
+      <path d="M 221 82 V 107 H 149 V 150" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" opacity="0.5" marker-end="url(#rf3-full-arr)"/>
+      <path d="M 363 82 V 107 H 221" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" opacity="0.5"/>
+      <path d="M 503 82 V 107 H 363" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" opacity="0.5"/>
+      <path d="M 149 206 V 226" stroke="var(--rf-chart-2)" stroke-width="1.4" fill="none" marker-end="url(#rf3-full-arr-2)"/>
+      <path d="M 222 256 H 248" stroke="var(--rf-chart-2)" stroke-width="1.4" fill="none" marker-end="url(#rf3-full-arr-2)"/>
+      <path d="M 290 284 V 302 H 149 V 286" stroke="var(--rf-chart-2)" stroke-width="1.4" fill="none" marker-end="url(#rf3-full-arr-2)"/>
+      <text class="rf-edge" x="220" y="319" text-anchor="middle" style="fill:var(--rf-chart-2)">R×</text>
+      <path d="M 414 218 H 436" stroke="var(--rf-chart-2)" stroke-width="1.4" fill="none" marker-end="url(#rf3-full-arr-2)"/>
+      <path d="M 332 284 V 346 H 290 V 396" stroke="var(--rf-chart-2)" stroke-width="1.6" fill="none" marker-end="url(#rf3-full-arr-2)"/>
+      <text class="rf-edge" x="344" y="350" text-anchor="start" style="fill:var(--rf-chart-2)">1D+2D</text>
+      <path d="M 36 82 V 396" stroke="var(--rf-muted)" stroke-width="1.4" stroke-dasharray="4 3" fill="none" opacity="0.5" marker-end="url(#rf3-full-arr)"/>
+      <text class="rf-edge" x="48" y="350" text-anchor="start">3D atoms</text>
+      <path d="M 184 426 H 203" stroke="var(--rf-chart-2)" stroke-width="1.4" fill="none" marker-end="url(#rf3-full-arr-2)"/>
+      <path d="M 375 426 H 394" stroke="var(--rf-chart-2)" stroke-width="1.4" fill="none" marker-end="url(#rf3-full-arr-2)"/>
+      <path d="M 466 454 V 472 H 99 V 456" stroke="var(--rf-chart-2)" stroke-width="1.4" fill="none" marker-end="url(#rf3-full-arr-2)"/>
+      <text class="rf-edge" x="290" y="487" text-anchor="middle" style="fill:var(--rf-chart-2)">T×</text>
+      <path d="M 526 454 V 507 H 99 V 550" stroke="var(--rf-muted)" stroke-width="1.5" fill="none" opacity="0.5" marker-end="url(#rf3-full-arr)"/>
+      <path d="M 184 576 H 203" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" opacity="0.5" marker-end="url(#rf3-full-arr)"/>
+      <path d="M 375 576 H 394" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" opacity="0.5" marker-end="url(#rf3-full-arr)"/>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Initial 3D noise" data-desc="Random coordinates denoised by the retrained diffusion network.">
+        <rect class="box" x="14" y="34" width="130" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-dasharray="3 2" stroke-width="1.4"/>
+        <text x="79" y="63" text-anchor="middle">3D Noise</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Polymers + MSA" data-desc="Sequences and alignments fed to the unfrozen trunk.">
+        <rect class="box" x="156" y="34" width="130" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="221" y="63" text-anchor="middle">Polymers</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Ligands" data-desc="Chemical graphs and reference conformers.">
+        <rect class="box" x="298" y="34" width="130" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="363" y="63" text-anchor="middle">Ligands</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Ions &amp; cofactors" data-desc="Catalytic zinc and cofactors at atomic resolution.">
+        <rect class="box" x="440" y="34" width="126" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="503" y="63" text-anchor="middle">Ions</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Input embedder" data-desc="Unfrozen end-to-end, letting early features drift on 15 complexes.">
+        <rect class="box" x="76" y="152" width="146" height="54" style="fill:color-mix(in srgb, var(--rf-chart-2) 16%, var(--rf-card))" stroke="var(--rf-chart-2)" stroke-width="1.8"/>
+        <text x="149" y="184" text-anchor="middle">Embedder</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="MSA &amp; templates" data-desc="Trained with 1 recycle and dropout, mismatched with 10-recycle inference.">
+        <rect class="box" x="76" y="228" width="146" height="56" style="fill:color-mix(in srgb, var(--rf-chart-2) 16%, var(--rf-card))" stroke="var(--rf-chart-2)" stroke-width="1.8"/>
+        <text x="149" y="261" text-anchor="middle">MSA</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Pairformer stack" data-desc="All 48 blocks updated without an anchor, drifting from pretrained geometry.">
+        <rect class="box" x="250" y="152" width="164" height="132" style="fill:color-mix(in srgb, var(--rf-chart-2) 16%, var(--rf-card))" stroke="var(--rf-chart-2)" stroke-width="1.8"/>
+        <text x="332" y="214" text-anchor="middle">Pairformer</text>
+        <text class="rf-sub" x="332" y="233" text-anchor="middle" style="fill:var(--rf-chart-2)">48 blocks</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Distogram head" data-desc="Updated with unweighted loss dominated by protein pairs.">
+        <rect class="box" x="438" y="191" width="126" height="54" style="fill:color-mix(in srgb, var(--rf-chart-2) 16%, var(--rf-card))" stroke="var(--rf-chart-2)" stroke-width="1.8"/>
+        <text x="501" y="223" text-anchor="middle">Distogram</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Atom encoder" data-desc="Updated full-rank with native diffusion weighting.">
+        <rect class="box" x="14" y="398" width="170" height="56" style="fill:color-mix(in srgb, var(--rf-chart-2) 16%, var(--rf-card))" stroke="var(--rf-chart-2)" stroke-width="1.8"/>
+        <text x="99" y="431" text-anchor="middle">Atom Encoder</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Diffusion transformer" data-desc="All 24 blocks updated full-rank under native RF3 loss.">
+        <rect class="box" x="205" y="398" width="170" height="56" style="fill:color-mix(in srgb, var(--rf-chart-2) 16%, var(--rf-card))" stroke="var(--rf-chart-2)" stroke-width="1.8"/>
+        <text x="290" y="422" text-anchor="middle">Diffusion TF</text>
+        <text class="rf-sub" x="290" y="441" text-anchor="middle" style="fill:var(--rf-chart-2)">24 blocks</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Atom decoder" data-desc="Updated full-rank without clash penalties or anchoring.">
+        <rect class="box" x="396" y="398" width="170" height="56" style="fill:color-mix(in srgb, var(--rf-chart-2) 16%, var(--rf-card))" stroke="var(--rf-chart-2)" stroke-width="1.8"/>
+        <text x="481" y="431" text-anchor="middle">Atom Decoder</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Sampled complexes" data-desc="Structures generated by the retrained network.">
+        <rect class="box" x="14" y="552" width="170" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="99" y="581" text-anchor="middle">3D Complex</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Confidence head" data-desc="Stayed frozen while trunk representations shifted underneath it.">
+        <rect class="box" x="205" y="552" width="170" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="290" y="581" text-anchor="middle">Confidence</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Ranked pose" data-desc="Selected by the frozen confidence head.">
+        <rect class="box" x="396" y="552" width="170" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="481" y="581" text-anchor="middle">Top Pose</text>
+      </g>
+    </svg>
+  </div>
+  <div class="rf-inspector" aria-live="polite">
+    <span class="rf-inspector-title">Full fine-tuning (354M params)</span>
+    <p class="rf-inspector-desc">Unfroze trunk, distogram, and diffusion together with native loss. Click any block to inspect.</p>
+  </div>
+</figure>
+
+<p>I made two passes over the 15 structures on a RunPod RTX A6000 using AdamW at <code>1e-5</code>. I used RF3’s diffusion and distogram losses, with BF16 for the forward pass and FP32 for the rigid alignment in the diffusion loss. I used one recycle and one noise draw per update. All 30 updates took about six minutes and peaked at 11.7 GiB of VRAM. Then I saved the weights and reloaded them for the comparison.</p>
+<p>At prediction time, I gave both versions the same protein sequence, vertebrate sequence alignment, ligand SMILES, and catalytic zinc. I used the crystal coordinates for training and scoring and ran predictions without crystal coordinates or structural templates. I generated three poses per complex from each model at seed 101, with ten recycles and 200 diffusion steps.</p>
+
+<h2 id="test-first-model">Test of the first fine-tuned model</h2>
+<p><strong>TL;DR:</strong> the frozen model beats full fine-tuning.</p>
+<p>For scoring, I aligned each predicted protein backbone to the crystal and measured how far the ligand had moved, accounting for equivalent atoms. I counted a pose as usable if the ligand RMSD was at most 2 Å and the pose passed PoseBusters<sup><a href="#ref-6" aria-label="Reference 6">[6]</a></sup>. I ran the same checks on the crystal structures. All four test crystals passed, and one validation crystal failed the aromatic-ring flatness check.</p>
+<div class="data-figure">
+  <h3 id="results-title">Paired RoseTTAFold3 pose-recovery results</h3>
+  <table class="result-table" aria-labelledby="results-title">
+    <caption><span>Table 04</span>Frozen baseline vs. first full fine-tuning run across validation and held-out test sets.</caption>
+    <colgroup><col></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>
+    <thead>
+      <tr><th scope="col" rowspan="2">Metric</th><th scope="colgroup" colspan="2">Validation</th><th scope="colgroup" colspan="2">Held-out test</th></tr>
+      <tr><th scope="col">Frozen</th><th scope="col">Tuned</th><th scope="col">Frozen</th><th scope="col">Tuned</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Usable top-ranked pose</th><td>3/8</td><td>3/8</td><td><strong>2/4</strong></td><td>1/4</td></tr>
+      <tr><th scope="row">Usable pose among three samples</th><td>5/8</td><td><strong>6/8</strong></td><td><strong>4/4</strong></td><td>2/4</td></tr>
+      <tr><th scope="row">Median top-ranked ligand RMSD</th><td><strong>1.33 Å</strong></td><td>1.71 Å</td><td><strong>1.92 Å</strong></td><td>3.78 Å</td></tr>
+      <tr><th scope="row">Median top-ranked backbone RMSD</th><td><strong>0.18 Å</strong></td><td>0.19 Å</td><td><strong>0.23 Å</strong></td><td>0.24 Å</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>The biggest change was in two test complexes from one paper, <a href="https://www.rcsb.org/structure/30TA" target="_blank" rel="noopener noreferrer">30TA</a> and <a href="https://www.rcsb.org/structure/30XX" target="_blank" rel="noopener noreferrer">30XX</a><sup><a href="#ref-8" aria-label="Reference 8">[8]</a></sup>. The pretrained model sampled a usable pose for both. After tuning, every sample for either complex was more than 5 Å away from the crystal pose.</p>
+<figure class="data-figure prediction-figure">
+  <div class="panels">
+    <div class="pose-card good">
+      <p><span>Frozen RF3</span><span>0.61 Å ligand RMSD</span></p>
+      <div class="structure-art"><div class="molecule-canvas" data-molecule="30TA" data-pose="frozenAlternate" data-outcome="good" data-sync-group="30TA" tabindex="0" role="region" aria-label="Interactive frozen RF3 usable ligand pose against crystal 30TA, linked with fine-tuned RF3 panel. Drag or use arrow keys to rotate; scroll or pinch to zoom."></div></div>
+    </div>
+    <div class="pose-card miss">
+      <p><span>Fine-tuned RF3</span><span>5.40 Å ligand RMSD</span></p>
+      <div class="structure-art"><div class="molecule-canvas" data-molecule="30TA" data-pose="tuned" data-outcome="miss" data-sync-group="30TA" tabindex="0" role="region" aria-label="Interactive fine-tuned RF3 top-ranked ligand pose against crystal 30TA, linked with frozen RF3 panel. Drag or use arrow keys to rotate; scroll or pinch to zoom."></div></div>
+    </div>
+  </div>
+  <figcaption><span>Fig. 03</span>Held-out CA2 complex <a href="https://www.rcsb.org/structure/30TA" target="_blank" rel="noopener noreferrer">30TA</a>. Both poses are aligned on protein Cα atoms and start at the same viewing angle and scale. The frozen model ranked a 2.33 Å pose first and sampled a usable 0.61 Å pose (left); the top-ranked fine-tuned pose was 5.40 Å away and the best fine-tuned sample was 5.15 Å away (right).<sup><a href="#ref-8" aria-label="Reference 8">[8]</a></sup></figcaption>
+</figure>
+<figure class="data-figure prediction-figure">
+  <div class="panels">
+    <div class="pose-card good">
+      <p><span>Frozen RF3</span><span>0.35 Å ligand RMSD</span></p>
+      <div class="structure-art"><div class="molecule-canvas" data-molecule="frozen" data-outcome="good" data-sync-group="30XX" tabindex="0" role="region" aria-label="Interactive frozen RF3 ligand pose against crystal 30XX, linked with fine-tuned RF3 panel. Drag or use arrow keys to rotate; scroll or pinch to zoom."></div></div>
+    </div>
+    <div class="pose-card miss">
+      <p><span>Fine-tuned RF3</span><span>5.42 Å ligand RMSD</span></p>
+      <div class="structure-art"><div class="molecule-canvas" data-molecule="tuned" data-outcome="miss" data-sync-group="30XX" tabindex="0" role="region" aria-label="Interactive fine-tuned RF3 ligand pose against crystal 30XX, linked with frozen RF3 panel. Drag or use arrow keys to rotate; scroll or pinch to zoom."></div></div>
+    </div>
+  </div>
+  <figcaption><span>Fig. 04</span>Held-out CA2 complex <a href="https://www.rcsb.org/structure/30XX" target="_blank" rel="noopener noreferrer">30XX</a>. Both top-ranked poses are aligned on protein Cα atoms and start at the same viewing angle and scale. Beige sticks mark the crystal ligand, teal marks a usable pose (≤ 2 Å), orange marks a miss (&gt; 2 Å), the pale ribbon shows the crystal protein, and purple marks crystal zinc.<sup><a href="#ref-8" aria-label="Reference 8">[8]</a></sup></figcaption>
+</figure>
+<p>I saw a different problem on validation example <a href="https://www.rcsb.org/structure/9T58" target="_blank" rel="noopener noreferrer">9T58</a><sup><a href="#ref-9" aria-label="Reference 9">[9]</a></sup>. The tuned model found a valid pose at 1.07 Å and ranked a 4.64 Å pose first. Looking at all three predictions helped me see when the model missed the pose entirely and when it simply picked the wrong one.</p>
+<p>All in all, the model clearly and heavily degraded in performance after full fine-tuning. I had several hypotheses to explain this:</p>
+<ul>
+  <li>Full fine-tuning could be the wrong call in such a low-data regime.</li>
+  <li>Wrong objective: since the original RF3 training optimized general folding rather than protein–ligand complexes in particular, the loss doesn’t care much about the few tens of atoms of the small molecule.</li>
+  <li>Implementation bugs on my side.</li>
+</ul>
+<p>I had to look more carefully into it to understand if I had missed something obvious.</p>
+
+<h2 id="improving-baseline">Improving on the baseline</h2>
+<p>What I found after some back and forth is a combination of unreasonable expectations and bugs.</p>
+<p>Starting with the first bugs during fine-tuning:</p>
+<ul>
+  <li>RF3 uses 25% dropout in the Pairformer blocks during training. This is fine for large-scale pre-training, but for just a few steps on 15 complexes it introduces a large variance that can’t be averaged out and results in a big mismatch once dropout is deactivated during inference. <span class="solution">Solution: deactivate dropout during fine-tuning.</span></li>
+  <li>Again in the Pairformer, to run the full fine-tuning fast enough I aggressively reduced the number of recycles from 10 to 1, which kept the distogram loss from fully converging. <span class="solution">Solution: set the recycles back to 10; this weighs more on memory, but the chosen GPU can still fit the model.</span></li>
+  <li>And finally, for the sake of having a fast first iteration, I reduced the noise samples during diffusion training to just 1. Combined with the fact that the draws are weighted by the inverse square of the noise level, most samples were relatively close, not giving the model enough diverse examples to optimize from. <span class="solution">Solution: increase the number of noise draws and cap the previously uncapped <code>1/t²</code> weight.</span></li>
+</ul>
+<p>Then there was some objective misalignment with respect to the original RF3:</p>
+<ul>
+  <li><code>smoothed_lddt_loss</code> (~83% of the diffusion objective) averages over all atom pairs within 15 Å; on CA2 (~2,060 protein vs. ~25 ligand atoms), 96.1% of pairs are protein–protein, only 3.8% are protein–ligand, and 0.08% are intra-ligand. <span class="solution">Solution: weight the ligand atoms more heavily in the loss.</span></li>
+</ul>
+<p>And to strengthen the case for a different loss, there’s a simple idea:</p>
+<ul>
+  <li>Frozen RF3 already folded CA2 accurately (<code>0.18–0.23 Å</code> median Cα RMSD), so retraining protein folding only caused drift. I need to focus on protein–ligand contacts, currently sitting at <code>2.8–4.1 Å</code> MAE on hard cases.</li>
+</ul>
+<p>To change the loss to focus more on ligands, though, I needed to tune another aspect of the training flow: the complex alignment after the diffusion step. After every decoding, the generated atom positions are given under an arbitrary rotation and translation, so RF3 tries to realign them by minimizing squared coordinate error. Weighting ligand atoms during rigid alignment tilts the reference protein slightly toward a badly misplaced ligand, absorbing part of its error across the protein and softening the pocket-placement gradient. <span class="solution">Solution: align strictly on protein atoms.</span></p>
+<p>After fixing all these behaviors, I tried several different approaches, including full fine-tuning as the baseline. Since single-seed evaluation on four complexes was too noisy to rank subtle changes, I evaluated the Wave 1 and Wave 2 sweeps across 5 seeds on the 4-complex test set (20 complex–seed runs, 60 poses total). Here is a summary of the approaches and why they failed or succeeded.</p>
+<p><strong>TL;DR:</strong> all the experiments in the first wave underperformed the frozen model.</p>
+<div class="data-figure">
+  <h3 id="wave1-title">Wave 1: Diffusion-only sweep</h3>
+  <table class="text-table" aria-labelledby="wave1-title">
+    <caption><span>Table 05</span>First-wave diffusion-only fine-tuning experiments compared against frozen RF3.</caption>
+    <thead>
+      <tr><th scope="col">Run</th><th scope="col">What it tried</th><th scope="col">Result &amp; why it succeeded/failed</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">A</th><td>Full-rank diffusion module (lr = 3e-5, 12 noise draws), native RF3 loss</td><td>Failed: native protein-dominated loss drifted after step 10.</td></tr>
+      <tr><th scope="row">B</th><td>Full-rank diffusion (lr = 2e-5, L2-SP weight anchor) + custom ligand loss</td><td>Failed: full-rank diffusion overfit the 15 training complexes.</td></tr>
+      <tr><th scope="row">C</th><td>Diffusion transformer LoRA (r = 8, lr = 1e-4) + ligand/interface hybrid loss</td><td>Weak: too little capacity and learning rate too small.</td></tr>
+      <tr><th scope="row">D</th><td>Atom attention encoder and decoder only (2.1M params, lr = 5e-5, L2-SP anchor)</td><td>Weak: improved local pose quality (top-ranked usable rate 0.30 → 0.50, median RMSD 2.38 → 1.96 Å, 30TA PoseBusters passes 7 → 11) but missed global pocket placement.</td></tr>
+      <tr><th scope="row">E</th><td>Conservative LoRA (r = 4, lr = 5e-5) with native EDM noise weighting</td><td>Too conservative: barely moved predictions.</td></tr>
+      <tr><th scope="row">F</th><td>Diffusion-DPO (β = 1.0, SFT = 0.5) on LoRA (r = 8)</td><td>Failed: fewer usable poses than frozen RF3 (18/60 vs. 19/60).</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="data-figure">
+  <h3 id="wave2-title">Wave 2: Targeted trunk &amp; diffusion specialists</h3>
+  <table class="text-table" aria-labelledby="wave2-title">
+    <caption><span>Table 06</span>Second-wave experiments targeting late-trunk blocks, diffusion specialists, and disjoint combinations.</caption>
+    <thead>
+      <tr><th scope="col">Run</th><th scope="col">What it tried</th><th scope="col">Result &amp; why it succeeded/failed</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">G</th><td>Pairformer blocks 36–47 LoRA (r = 16, lr = 2.5e-4, 10 steps) + protein–ligand distogram + end-to-end gradients through frozen diffusion + protein preservation</td><td>Succeeded: beat frozen RF3 across the board on 5-seed test.</td></tr>
+      <tr><th scope="row">H</th><td>Joint training of Pairformer 36–47 LoRA + atom I/O together</td><td>Failed: degraded validation sharply; trunk and atom I/O interfered when co-trained.</td></tr>
+      <tr><th scope="row">I</th><td>Combined C + D at higher capacity: atom I/O (L2-SP anchor) + diffusion transformer LoRA (r = 16) with mid-noise focus, capped hybrid weighting, and chirality/clash loss</td><td>Succeeded (#1 single model): beat frozen RF3 on 5-seed test.</td></tr>
+      <tr><th scope="row">J</th><td>Stronger Diffusion-DPO (β = 3.0, SFT = 0.25) on atom I/O + LoRA (r = 16) with chirality/clash hard negatives</td><td>Failed: underperformed frozen RF3.</td></tr>
+      <tr><th scope="row">K</th><td>G + D combo</td><td>Failed: completely lost one test structure.</td></tr>
+      <tr><th scope="row">L</th><td>G + I combo</td><td>Succeeded: best 5-seed test synergy.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>In short, <strong>G</strong> specialized the last 12 Pairformer blocks while anchoring protein representations to pretrained RF3, whereas <strong>I</strong> adapted the 3D denoiser (atom I/O anchored toward pretrained weights with L2-SP plus rank-16 LoRA on the diffusion transformer) under ligand-focused, clash-aware losses. <strong>L (G + I combo)</strong> came up as a clear winner, but since these two methods combined several design choices, I ran a full leave-one-out ablation study to pin down which contributions really mattered.</p>
+<div class="data-figure">
+  <h3 id="ablation-title">G + I ablation study</h3>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="G + I ablation study table">
+    <table class="ablation-table" aria-labelledby="ablation-title">
+      <thead>
+        <tr>
+          <th scope="col">Arm (3-seed test, 101–103)</th>
+          <th scope="col"><span class="th-info">Any usable <button type="button" class="info-tip tip-left" aria-label="About Any usable">i<span class="info-popover" role="tooltip">Share of the 12 complex–seed runs (4 test complexes × 3 seeds) with at least one usable pose (≤ 2 Å RMSD + PoseBusters).</span></button></span></th>
+          <th scope="col"><span class="th-info">Top usable <button type="button" class="info-tip tip-left" aria-label="About Top usable">i<span class="info-popover" role="tooltip">Share of the 12 complex–seed runs whose #1 confidence-ranked pose is usable (≤ 2 Å RMSD + PoseBusters).</span></button></span></th>
+          <th scope="col"><span class="th-info">Usable (/36) <button type="button" class="info-tip" aria-label="About Usable poses">i<span class="info-popover" role="tooltip">Total usable poses across all 36 generated samples (3 poses per complex–seed run).</span></button></span></th>
+          <th scope="col"><span class="th-info">PB valid (/36) <button type="button" class="info-tip" aria-label="About PoseBusters valid">i<span class="info-popover" role="tooltip">Total poses out of 36 passing all PoseBusters physical and chemical validity checks, regardless of RMSD.</span></button></span></th>
+          <th scope="col"><span class="th-info">Med top RMSD <button type="button" class="info-tip" aria-label="About Median top RMSD">i<span class="info-popover" role="tooltip">Median ligand RMSD (Å) of the #1 confidence-ranked pose across the 12 complex–seed runs.</span></button></span></th>
+          <th scope="col">Takeaway</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Frozen</th>
+          <td>0.583</td>
+          <td>0.500</td>
+          <td>13/36</td>
+          <td>27/36</td>
+          <td>1.97 Å</td>
+          <td>Baseline (30TA 1/9 usable, 1/9 PoseBusters valid)</td>
+        </tr>
+        <tr class="group-start">
+          <th scope="row">I (full diffusion LoRA)</th>
+          <td><strong>0.833</strong></td>
+          <td><strong>0.667</strong></td>
+          <td><strong>18/36</strong></td>
+          <td>33/36</td>
+          <td><strong>1.33 Å</strong></td>
+          <td>Full recipe (30TA 4/9 usable, 6/9 PoseBusters valid)</td>
+        </tr>
+        <tr>
+          <th scope="row">I − capped hybrid weighting</th>
+          <td>0.750</td>
+          <td>0.583</td>
+          <td>15/36</td>
+          <td>30/36</td>
+          <td>1.79 Å</td>
+          <td>Reverting to native EDM weighting cut 30TA PoseBusters passes from 6/9 → 3/9 and lost 3 usable poses</td>
+        </tr>
+        <tr>
+          <th scope="row">I − chirality &amp; clash loss</th>
+          <td>0.750</td>
+          <td>0.583</td>
+          <td>16/36</td>
+          <td>31/36</td>
+          <td>1.76 Å</td>
+          <td>Removing explicit chirality/clash penalties hurt PoseBusters validity and RMSD</td>
+        </tr>
+        <tr>
+          <th scope="row">I − atom I/O (LoRA only)</th>
+          <td>0.750</td>
+          <td>0.583</td>
+          <td>16/36</td>
+          <td>32/36</td>
+          <td>1.57 Å</td>
+          <td>Keeping atom encoder/decoder frozen lost 2 usable poses</td>
+        </tr>
+        <tr>
+          <th scope="row">I − pocket contact boost</th>
+          <td>0.667</td>
+          <td>0.583</td>
+          <td>14/36</td>
+          <td>32/36</td>
+          <td>1.36 Å</td>
+          <td>Dropping the 1.4× pocket-wall weight boost hurt recovery (−4 usable poses)</td>
+        </tr>
+        <tr>
+          <th scope="row">I − custom ligand loss</th>
+          <td>0.583</td>
+          <td>0.500</td>
+          <td>16/36</td>
+          <td><strong>35/36</strong></td>
+          <td>1.40 Å</td>
+          <td>Reverting to native loss collapsed 9SNB/9SNC (1/9, 0/9)</td>
+        </tr>
+        <tr class="group-start">
+          <th scope="row">G (full trunk LoRA)</th>
+          <td><strong>0.750</strong></td>
+          <td><strong>0.667</strong></td>
+          <td><strong>17/36</strong></td>
+          <td><strong>31/36</strong></td>
+          <td><strong>0.98 Å</strong></td>
+          <td>Full recipe (30XX 9/9, 30TA 3/9)</td>
+        </tr>
+        <tr>
+          <th scope="row">G − preservation anchor</th>
+          <td>0.583</td>
+          <td>0.500</td>
+          <td>12/36</td>
+          <td>29/36</td>
+          <td>2.09 Å</td>
+          <td>Huge drop, worse than frozen (30TA 1/9, 30XX 6/9)</td>
+        </tr>
+        <tr>
+          <th scope="row">G − diffusion gradients</th>
+          <td>0.500</td>
+          <td>0.500</td>
+          <td>11/36</td>
+          <td>28/36</td>
+          <td>1.96 Å</td>
+          <td>Worst result: distogram supervision without end-to-end diffusion gradients failed badly</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-caption"><span>Table 07</span>Leave-one-out ablation on 3-seed test (seeds 101–103). Best metrics are highlighted separately within the I runs and the G runs. Hover or focus any “i” icon for metric definitions.</p>
+</div>
+
+<h2 id="winning-approach">The winning approach</h2>
+<p>All of the components in <strong>G</strong> and <strong>I</strong> individually strengthen their respective approaches; the unexpected finding was that when overlaid they performed better than either alone, without joint training.</p>
+<p>Here is the combined schema for the winning fine-tuning approach:</p>
+
+<figure class="data-figure rf-schema" aria-label="RoseTTAFold3 Experiment L (G + I) combined fine-tuning">
+  <div class="rf-schema-header">
+    <span class="rf-schema-title">Experiment L (G + I) · Combined fine-tuning</span>
+    <div class="rf-schema-legend">
+      <span class="rf-legend-item"><span class="rf-legend-swatch" style="background:var(--rf-chart-1)"></span>G · Trunk LoRA (3.19M)</span>
+      <span class="rf-legend-item"><span class="rf-legend-swatch" style="background:var(--rf-chart-2)"></span>I · Atom I/O + L2-SP (2.1M)</span>
+      <span class="rf-legend-item"><span class="rf-legend-swatch" style="background:var(--rf-success)"></span>I · Diffusion LoRA (8.3M)</span>
+      <span class="rf-legend-item"><span class="rf-legend-swatch" style="background:var(--rf-muted)"></span>Frozen</span>
+    </div>
+  </div>
+  <div class="rf-schema-viewport" tabindex="0" role="region" aria-label="RoseTTAFold3 Experiment L (G + I) combined fine-tuning. Click or press Enter on any block to inspect.">
+    <svg viewBox="0 0 580 618" role="img" aria-label="RoseTTAFold3 Experiment L (G + I) combined fine-tuning">
+      <defs>
+        <marker id="rf3-combo-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 1 L 7 4 L 1 7 z" fill="var(--rf-muted)"/>
+        </marker>
+        <marker id="rf3-combo-arr-1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 1 L 7 4 L 1 7 z" fill="var(--rf-chart-1)"/>
+        </marker>
+        <marker id="rf3-combo-arr-2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 1 L 7 4 L 1 7 z" fill="var(--rf-chart-2)"/>
+        </marker>
+        <marker id="rf3-combo-arr-s" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 1 L 7 4 L 1 7 z" fill="var(--rf-success)"/>
+        </marker>
+      </defs>
+      <rect x="4" y="4" width="572" height="90" fill="none" stroke="var(--rf-border)" stroke-dasharray="4 3" stroke-width="1.2" opacity="0.55"/>
+      <text class="rf-stage" x="14" y="24" style="fill:var(--rf-muted)" opacity="0.55">Inputs</text>
+      <rect x="64" y="120" width="512" height="206" fill="none" stroke="var(--rf-chart-1)" stroke-dasharray="4 3" stroke-width="1.2"/>
+      <text class="rf-stage" x="74" y="140" style="fill:var(--rf-chart-1)">Trunk · G (Blocks 36–47)</text>
+      <rect x="4" y="366" width="572" height="128" fill="none" stroke="var(--rf-success)" stroke-dasharray="4 3" stroke-width="1.2"/>
+      <text class="rf-stage" x="14" y="386" style="fill:var(--rf-success)">Diffusion · I (10.4M)</text>
+      <rect x="4" y="520" width="572" height="92" fill="none" stroke="var(--rf-border)" stroke-dasharray="4 3" stroke-width="1.2" opacity="0.55"/>
+      <text class="rf-stage" x="14" y="540" style="fill:var(--rf-muted)" opacity="0.55">Rank · Frozen</text>
+      <path d="M 221 82 V 107 H 149 V 150" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" opacity="0.45" marker-end="url(#rf3-combo-arr)"/>
+      <path d="M 363 82 V 107 H 221" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" opacity="0.45"/>
+      <path d="M 503 82 V 107 H 363" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" opacity="0.45"/>
+      <path d="M 149 206 V 226" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" opacity="0.55" marker-end="url(#rf3-combo-arr)"/>
+      <path d="M 222 256 H 236 V 181 H 248" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" opacity="0.55" marker-end="url(#rf3-combo-arr)"/>
+      <path d="M 332 210 V 224" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" opacity="0.55" marker-end="url(#rf3-combo-arr)"/>
+      <path d="M 290 284 V 302 H 149 V 286" stroke="var(--rf-chart-1)" stroke-width="1.4" fill="none" opacity="0.85" marker-end="url(#rf3-combo-arr-1)"/>
+      <text class="rf-edge" x="220" y="319" text-anchor="middle" style="fill:var(--rf-chart-1)" opacity="0.85">R×</text>
+      <path d="M 414 218 H 436" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" opacity="0.55" marker-end="url(#rf3-combo-arr)"/>
+      <path d="M 332 284 V 346 H 290 V 396" stroke="var(--rf-chart-1)" stroke-width="1.6" fill="none" marker-end="url(#rf3-combo-arr-1)"/>
+      <text class="rf-edge" x="344" y="350" text-anchor="start" style="fill:var(--rf-chart-1)">1D+2D</text>
+      <path d="M 36 82 V 396" stroke="var(--rf-muted)" stroke-width="1.4" stroke-dasharray="4 3" fill="none" opacity="0.45" marker-end="url(#rf3-combo-arr)"/>
+      <text class="rf-edge" x="48" y="350" text-anchor="start">3D atoms</text>
+      <path d="M 184 426 H 203" stroke="var(--rf-success)" stroke-width="1.4" fill="none" marker-end="url(#rf3-combo-arr-s)"/>
+      <path d="M 375 426 H 394" stroke="var(--rf-chart-2)" stroke-width="1.4" fill="none" marker-end="url(#rf3-combo-arr-2)"/>
+      <path d="M 466 454 V 472 H 99 V 456" stroke="var(--rf-chart-2)" stroke-width="1.4" fill="none" marker-end="url(#rf3-combo-arr-2)"/>
+      <text class="rf-edge" x="290" y="487" text-anchor="middle" style="fill:var(--rf-chart-2)">T×</text>
+      <path d="M 526 454 V 507 H 99 V 550" stroke="var(--rf-muted)" stroke-width="1.5" fill="none" opacity="0.5" marker-end="url(#rf3-combo-arr)"/>
+      <path d="M 184 576 H 203" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" opacity="0.5" marker-end="url(#rf3-combo-arr)"/>
+      <path d="M 375 576 H 394" stroke="var(--rf-muted)" stroke-width="1.4" fill="none" opacity="0.5" marker-end="url(#rf3-combo-arr)"/>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Initial 3D noise" data-desc="Mid-noise sampling trains pocket placement and fine geometry in I.">
+        <rect class="box" x="14" y="34" width="130" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-dasharray="3 2" stroke-width="1.4"/>
+        <text x="79" y="63" text-anchor="middle">3D Noise</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Polymers + MSA" data-desc="Runs through frozen early blocks in eval mode before blocks 36–47.">
+        <rect class="box" x="156" y="34" width="130" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="221" y="63" text-anchor="middle">Polymers</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Ligands" data-desc="Chemical graphs and reference conformers.">
+        <rect class="box" x="298" y="34" width="130" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="363" y="63" text-anchor="middle">Ligands</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Ions &amp; cofactors" data-desc="Catalytic zinc and cofactors at atomic resolution.">
+        <rect class="box" x="440" y="34" width="126" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="503" y="63" text-anchor="middle">Ions</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Input embedder" data-desc="Frozen in eval mode to preserve pretrained input features.">
+        <rect class="box" x="76" y="152" width="146" height="54" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="149" y="184" text-anchor="middle">Embedder</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="MSA &amp; templates" data-desc="Frozen across all 10 recycles, matching inference.">
+        <rect class="box" x="76" y="228" width="146" height="56" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="149" y="261" text-anchor="middle">MSA</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Pairformer 0–35" data-desc="First 36 blocks stay frozen so global protein folds stay intact.">
+        <rect class="box" x="250" y="152" width="164" height="58" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="332" y="177" text-anchor="middle">Blocks 0–35</text>
+        <text class="rf-sub" x="332" y="196" text-anchor="middle">Frozen</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Pairformer 36–47 (G)" data-desc="Trained separately with LoRA r=16 (3.19M), focused distogram, diffusion gradients, and protein preservation.">
+        <rect class="box" x="250" y="226" width="164" height="58" style="fill:color-mix(in srgb, var(--rf-chart-1) 16%, var(--rf-card))" stroke="var(--rf-chart-1)" stroke-width="1.8"/>
+        <text x="332" y="251" text-anchor="middle">Blocks 36–47</text>
+        <text class="rf-sub" x="332" y="270" text-anchor="middle" style="fill:var(--rf-chart-1)">LoRA r=16</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Distogram head" data-desc="Frozen probe supervising protein–ligand distances during G training.">
+        <rect class="box" x="438" y="191" width="126" height="54" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="501" y="223" text-anchor="middle">Distogram</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Atom encoder (I)" data-desc="Full-rank fine-tuned with L2-SP anchor to refine pocket atom encoding.">
+        <rect class="box" x="14" y="398" width="170" height="56" style="fill:color-mix(in srgb, var(--rf-chart-2) 16%, var(--rf-card))" stroke="var(--rf-chart-2)" stroke-width="1.8"/>
+        <text x="99" y="422" text-anchor="middle">Atom Encoder</text>
+        <text class="rf-sub" x="99" y="441" text-anchor="middle" style="fill:var(--rf-chart-2)">Full + L2-SP</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Diffusion transformer (I)" data-desc="LoRA r=16 (8.3M) trained with ligand MSE, decomposed lDDT, and chirality/clash penalties.">
+        <rect class="box" x="205" y="398" width="170" height="56" style="fill:color-mix(in srgb, var(--rf-success) 16%, var(--rf-card))" stroke="var(--rf-success)" stroke-width="1.8"/>
+        <text x="290" y="422" text-anchor="middle">Diffusion TF</text>
+        <text class="rf-sub" x="290" y="441" text-anchor="middle" style="fill:var(--rf-success)">LoRA r=16</text>
+      </g>
+      <g class="rf-node" tabindex="0" role="button" aria-pressed="false" data-title="Atom decoder (I)" data-desc="Full-rank fine-tuned with L2-SP anchor to decode valid, clash-free 3D coordinates.">
+        <rect class="box" x="396" y="398" width="170" height="56" style="fill:color-mix(in srgb, var(--rf-chart-2) 16%, var(--rf-card))" stroke="var(--rf-chart-2)" stroke-width="1.8"/>
+        <text x="481" y="422" text-anchor="middle">Atom Decoder</text>
+        <text class="rf-sub" x="481" y="441" text-anchor="middle" style="fill:var(--rf-chart-2)">Full + L2-SP</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Sampled complexes" data-desc="Generated by overlaying G’s trunk LoRA and I’s diffusion weights with zero overlap.">
+        <rect class="box" x="14" y="552" width="170" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="99" y="581" text-anchor="middle">3D Complex</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Confidence head" data-desc="Frozen; protein preservation keeps trunk outputs compatible with scoring.">
+        <rect class="box" x="205" y="552" width="170" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="290" y="581" text-anchor="middle">Confidence</text>
+      </g>
+      <g class="rf-node dimmed" tabindex="0" role="button" aria-pressed="false" data-title="Ranked pose" data-desc="Top-scoring pose selected from K samples.">
+        <rect class="box" x="396" y="552" width="170" height="48" fill="var(--rf-card)" stroke="var(--rf-border)" stroke-width="1.4"/>
+        <text x="481" y="581" text-anchor="middle">Top Pose</text>
+      </g>
+    </svg>
+  </div>
+  <div class="rf-inspector" aria-live="polite">
+    <span class="rf-inspector-title">Experiment L (G + I) · Disjoint overlay (13.6M params)</span>
+    <p class="rf-inspector-desc">Trains G (late-trunk LoRA) and I (diffusion LoRA + Atom I/O) separately, then merges both with zero weight overlap.</p>
+  </div>
+</figure>
+
+<h2 id="test-final-model">Test of the final fine-tuned model</h2>
+<p>At this point, since I had used the held-out set to discover the failures of the first fine-tuning run and try several new approaches, I could no longer use it as a test set. I needed to relax some constraints to retrieve more structures and reliably assess whether these methods actually worked or whether I had just overfit the held-out set.</p>
+<p>After the creation of the dataset (<code>2026-11-18</code>), 5 new structures were released; in addition, I had previously excluded 11 structures because they lacked a DOI attached to them. I then applied the same filters as the original dataset, resulting in 2 excluded structures: <a href="https://www.rcsb.org/structure/9TTV" target="_blank" rel="noopener noreferrer">9TTV</a> and <a href="https://www.rcsb.org/structure/9TTS" target="_blank" rel="noopener noreferrer">9TTS</a>. The new test set is composed of: <a href="https://www.rcsb.org/structure/9TF7" target="_blank" rel="noopener noreferrer">9TF7</a>, <a href="https://www.rcsb.org/structure/9T9B" target="_blank" rel="noopener noreferrer">9T9B</a>, <a href="https://www.rcsb.org/structure/9T9A" target="_blank" rel="noopener noreferrer">9T9A</a>, <a href="https://www.rcsb.org/structure/9T4S" target="_blank" rel="noopener noreferrer">9T4S</a>, <a href="https://www.rcsb.org/structure/9SW8" target="_blank" rel="noopener noreferrer">9SW8</a>, <a href="https://www.rcsb.org/structure/9SW7" target="_blank" rel="noopener noreferrer">9SW7</a>, <a href="https://www.rcsb.org/structure/9SVL" target="_blank" rel="noopener noreferrer">9SVL</a>, <a href="https://www.rcsb.org/structure/9SOO" target="_blank" rel="noopener noreferrer">9SOO</a>, <a href="https://www.rcsb.org/structure/9SON" target="_blank" rel="noopener noreferrer">9SON</a>, <a href="https://www.rcsb.org/structure/9SMB" target="_blank" rel="noopener noreferrer">9SMB</a>, <a href="https://www.rcsb.org/structure/9RUZ" target="_blank" rel="noopener noreferrer">9RUZ</a>, <a href="https://www.rcsb.org/structure/9RFO" target="_blank" rel="noopener noreferrer">9RFO</a>, <a href="https://www.rcsb.org/structure/9RFL" target="_blank" rel="noopener noreferrer">9RFL</a>, <a href="https://www.rcsb.org/structure/9EN8" target="_blank" rel="noopener noreferrer">9EN8</a>.</p>
+<p>I verified diversity using radius-2 Morgan fingerprints and Bemis–Murcko scaffolds: all 14 holdout ligands had max Tanimoto 0.15–0.32 against the training set and clustered into 10 equally weighted groups spanning 12 scaffolds and 10–44 heavy atoms.</p>
+<p>Here are the results on the new unseen test set over 3 seeds:</p>
+<div class="data-figure">
+  <h3 id="unseen-test-title">Unseen test set results</h3>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Unseen test set results table">
+    <table class="metrics-table" aria-labelledby="unseen-test-title">
+      <thead>
+        <tr>
+          <th scope="col">Model</th>
+          <th scope="col"><span class="th-info">Group-balanced any usable <button type="button" class="info-tip tip-left" aria-label="About Group-balanced any usable">i<span class="info-popover" role="tooltip">Share of runs with ≥1 valid pose (≤ 2 Å + PoseBusters), weighted equally across the 10 scaffold groups.</span></button></span></th>
+          <th scope="col"><span class="th-info">Group-balanced top-ranked <button type="button" class="info-tip tip-left" aria-label="About Group-balanced top-ranked">i<span class="info-popover" role="tooltip">Same equal-per-scaffold-group average, counting only the #1 confidence-ranked pose.</span></button></span></th>
+          <th scope="col"><span class="th-info">Raw runs (any / top) <button type="button" class="info-tip" aria-label="About Raw runs">i<span class="info-popover" role="tooltip">Unweighted count of the 42 complex–seed runs solved by any of the 3 samples vs. the #1 ranked pose.</span></button></span></th>
+          <th scope="col"><span class="th-info">Usable poses (/126) <button type="button" class="info-tip" aria-label="About Usable poses">i<span class="info-popover" role="tooltip">Total individual valid poses across all 126 generated samples.</span></button></span></th>
+          <th scope="col"><span class="th-info">Median top RMSD <button type="button" class="info-tip" aria-label="About Median top RMSD">i<span class="info-popover" role="tooltip">Median ligand error (Å) of the #1 ranked pose across all 42 runs.</span></button></span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Frozen</th>
+          <td>30.0%</td>
+          <td>23.3%</td>
+          <td>15/42 · 12/42</td>
+          <td>38/126</td>
+          <td>3.22 Å</td>
+        </tr>
+        <tr>
+          <th scope="row">G</th>
+          <td>30.0%</td>
+          <td>26.7%</td>
+          <td>15/42 · 14/42</td>
+          <td>38/126</td>
+          <td>3.25 Å</td>
+        </tr>
+        <tr>
+          <th scope="row">I</th>
+          <td>40.0%</td>
+          <td>33.3%</td>
+          <td>17/42 · 15/42</td>
+          <td>37/126</td>
+          <td>3.08 Å</td>
+        </tr>
+        <tr>
+          <th scope="row">L (G + I)</th>
+          <td><strong>41.1%</strong></td>
+          <td><strong>34.4%</strong></td>
+          <td><strong>18/42 · 16/42</strong></td>
+          <td>38/126</td>
+          <td><strong>2.97 Å</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-caption"><span>Table 08</span>Results on the 14 unseen CA2 complexes across 3 seeds (42 complex–seed runs, 126 generated poses). Hover or focus any “i” icon for metric definitions.</p>
+</div>
+<p>To see what those gains look like in 3D, the three comparisons below show unseen complexes where frozen RF3 failed on every sample across all three seeds (<code>0/9</code> usable) and whose ligands share very little similarity with the training set (max Tanimoto <code>0.15–0.18</code>). On seed 102, <strong>L (G + I)</strong> places the top-ranked pose back under 2 Å on all three, including <a href="https://www.rcsb.org/structure/9TF7" target="_blank" rel="noopener noreferrer">9TF7</a>, released after the dataset freeze. Every pose shown passes PoseBusters; teal marks a usable pose (≤ 2 Å), orange marks a miss (&gt; 2 Å), and beige sticks mark the crystal ligand.</p>
+<figure class="data-figure prediction-figure">
+  <div class="panels">
+    <div class="pose-card miss">
+      <p><span>Frozen RF3</span><span>3.15 Å ligand RMSD</span></p>
+      <div class="structure-art"><div class="molecule-canvas" data-molecule="9RUZ" data-pose="frozen" data-outcome="miss" data-sync-group="9RUZ" tabindex="0" role="region" aria-label="Interactive frozen RF3 top-ranked ligand pose against crystal 9RUZ, linked with Experiment L panel. Drag or use arrow keys to rotate; scroll or pinch to zoom."></div></div>
+    </div>
+    <div class="pose-card good">
+      <p><span>L (G + I)</span><span>1.23 Å ligand RMSD</span></p>
+      <div class="structure-art"><div class="molecule-canvas" data-molecule="9RUZ" data-pose="gi" data-outcome="good" data-sync-group="9RUZ" tabindex="0" role="region" aria-label="Interactive Experiment L (G + I) top-ranked ligand pose against crystal 9RUZ, linked with frozen RF3 panel. Drag or use arrow keys to rotate; scroll or pinch to zoom."></div></div>
+    </div>
+  </div>
+  <figcaption><span>Fig. 05</span>Unseen CA2 complex <a href="https://www.rcsb.org/structure/9RUZ" target="_blank" rel="noopener noreferrer">9RUZ</a> (ligand <code>A1JJR</code>, 29 heavy atoms, max train Tanimoto <code>0.15</code>). Matched seed-102 top-ranked poses aligned on crystal Cα atoms (0.23 Å backbone RMSD for both). Across all three seeds, usable poses rose from 0/9 for frozen RF3 to 3/9 (1/3 top-ranked) for L (G + I).</figcaption>
+</figure>
+<figure class="data-figure prediction-figure">
+  <div class="panels">
+    <div class="pose-card miss">
+      <p><span>Frozen RF3</span><span>3.20 Å ligand RMSD</span></p>
+      <div class="structure-art"><div class="molecule-canvas" data-molecule="9TF7" data-pose="frozen" data-outcome="miss" data-sync-group="9TF7" tabindex="0" role="region" aria-label="Interactive frozen RF3 top-ranked ligand pose against crystal 9TF7, linked with Experiment L panel. Drag or use arrow keys to rotate; scroll or pinch to zoom."></div></div>
+    </div>
+    <div class="pose-card good">
+      <p><span>L (G + I)</span><span>1.38 Å ligand RMSD</span></p>
+      <div class="structure-art"><div class="molecule-canvas" data-molecule="9TF7" data-pose="gi" data-outcome="good" data-sync-group="9TF7" tabindex="0" role="region" aria-label="Interactive Experiment L (G + I) top-ranked ligand pose against crystal 9TF7, linked with frozen RF3 panel. Drag or use arrow keys to rotate; scroll or pinch to zoom."></div></div>
+    </div>
+  </div>
+  <figcaption><span>Fig. 06</span>Unseen post-freeze CA2 complex <a href="https://www.rcsb.org/structure/9TF7" target="_blank" rel="noopener noreferrer">9TF7</a> (released <code>2026-12-09</code>; ligand <code>A1JVN</code>, 15 heavy atoms, max train Tanimoto <code>0.18</code>). Matched seed-102 top-ranked poses aligned on crystal Cα atoms (0.17 Å / 0.16 Å backbone RMSD). Across all three seeds, usable poses rose from 0/9 for frozen RF3 to 2/9 (1/3 top-ranked) for L (G + I).</figcaption>
+</figure>
+<figure class="data-figure prediction-figure">
+  <div class="panels">
+    <div class="pose-card miss">
+      <p><span>Frozen RF3</span><span>3.61 Å ligand RMSD</span></p>
+      <div class="structure-art"><div class="molecule-canvas" data-molecule="9SW8" data-pose="frozen" data-outcome="miss" data-sync-group="9SW8" tabindex="0" role="region" aria-label="Interactive frozen RF3 top-ranked ligand pose against crystal 9SW8, linked with Experiment L panel. Drag or use arrow keys to rotate; scroll or pinch to zoom."></div></div>
+    </div>
+    <div class="pose-card good">
+      <p><span>L (G + I)</span><span>1.83 Å ligand RMSD</span></p>
+      <div class="structure-art"><div class="molecule-canvas" data-molecule="9SW8" data-pose="gi" data-outcome="good" data-sync-group="9SW8" tabindex="0" role="region" aria-label="Interactive Experiment L (G + I) top-ranked ligand pose against crystal 9SW8, linked with frozen RF3 panel. Drag or use arrow keys to rotate; scroll or pinch to zoom."></div></div>
+    </div>
+  </div>
+  <figcaption><span>Fig. 07</span>Unseen CA2 complex <a href="https://www.rcsb.org/structure/9SW8" target="_blank" rel="noopener noreferrer">9SW8</a> (ligand <code>A1JQ3</code>, 44 heavy atoms, max train Tanimoto <code>0.18</code>). Matched seed-102 top-ranked poses aligned on crystal Cα atoms (0.23 Å / 0.26 Å backbone RMSD). Across all three seeds, usable poses rose from 0/9 for frozen RF3 to 1/9 (1/3 top-ranked) for L (G + I).</figcaption>
+</figure>
+
+<h2 id="conclusion">Conclusion</h2>
+<p>This experience ended up being a scientific journey by the book: starting from naive experiments and quick-and-dirty runs, stepping back to understand why they failed, forming concrete hypotheses, testing them systematically, disentangling individual contributions with an ablation study, and validating the final result on a never-seen holdout set.</p>
+<p>On those 14 unseen CA2 complexes, the combined approach (<strong>L</strong>) raised group-balanced pose recovery by more than 11 percentage points, both for any usable sample (30.0% → 41.1%) and for the top-ranked pose (23.3% → 34.4%), while lowering median top-ranked RMSD from 3.22 Å to 2.97 Å. Total usable poses across all 126 samples stayed flat (38/126), because the gains went to harder, underrepresented scaffolds rather than easy repeats. With just 15 training complexes, a single rented GPU, and $15 of compute across all experiments, this demonstrates how even a small-scale, disciplined project can add real value on a research or pharmaceutical target: the breakthrough didn’t come from throwing more parameters or compute at the problem, but from aligning the loss, training dynamics, and weight freezing with the geometry of the task. Fourteen structures on one protein is still a modest benchmark, so the natural next step is testing whether the same disjoint late-trunk plus diffusion recipe transfers across other drug targets.</p>
+
+<h2 id="references">References</h2>
+<ol class="references">
+  <li id="ref-1"><a href="https://doi.org/10.1038/s41467-025-67127-3" target="_blank" rel="noopener noreferrer">Xu et al. (2026). Benchmarking all-atom biomolecular structure prediction with FoldBench.</a></li>
+  <li id="ref-2"><a href="https://doi.org/10.1101/2025.08.14.670328" target="_blank" rel="noopener noreferrer">Accelerating Biomolecular Modeling with AtomWorks and RF3 (2025).</a></li>
+  <li id="ref-3"><a href="https://doi.org/10.1021/jm9602928" target="_blank" rel="noopener noreferrer">Bemis and Murcko (1996). The Properties of Known Drugs. 1. Molecular Frameworks.</a></li>
+  <li id="ref-4"><a href="https://doi.org/10.1021/acsmedchemlett.4c00562" target="_blank" rel="noopener noreferrer">Tetrazole Is a Novel Zinc Binder Chemotype for Carbonic Anhydrase Inhibition (2025).</a></li>
+  <li id="ref-5"><a href="https://doi.org/10.1021/acs.jmedchem.4c02662" target="_blank" rel="noopener noreferrer">Ye et al. (2025). Discovery of INCB159020, an Orally Bioavailable KRAS G12D Inhibitor.</a></li>
+  <li id="ref-6"><a href="https://doi.org/10.1039/D3SC04185A" target="_blank" rel="noopener noreferrer">Buttenschoen, Morris, and Deane (2024). PoseBusters: AI-Based Docking Methods Fail to Generate Physically Valid Poses or Generalise to Novel Sequences.</a></li>
+  <li id="ref-7"><a href="https://doi.org/10.1021/ci100050t" target="_blank" rel="noopener noreferrer">Rogers and Hahn (2010). Extended-Connectivity Fingerprints.</a></li>
+  <li id="ref-8"><a href="https://doi.org/10.1002/cmdc.70390" target="_blank" rel="noopener noreferrer">Ricci et al. (2026). 1-Aryl-6,7-Dimethoxy-3,4-Dihydroisoquinoline-2(1H)-Sulfonamides as hCA XII Selective Inhibitors: Experimental and Theoretical Studies to Interrogate the Isoform Selectivity.</a></li>
+  <li id="ref-9"><a href="https://doi.org/10.1021/acs.jmedchem.6c00308" target="_blank" rel="noopener noreferrer">Wang et al. (2026). Discovery of Subnanomolar and Highly Selective Carbonic Anhydrase II Inhibitors Featuring L-Shaped Scaffolds via Active-Site-Matched Fragment Growing.</a></li>
+  <li id="ref-10"><a href="https://doi.org/10.1093/bioinformatics/btu829" target="_blank" rel="noopener noreferrer">Rego and Koes (2015). 3Dmol.js: Molecular Visualization with WebGL.</a></li>
+</ol>
+<script src="assets/co-folding/article.js?v=5"></script>
+        </article>
+      </div>
+    </main>
+    <footer>
+      <a href="velib-station-archive.html">Next project <strong>Vélib’ station archive →</strong></a>
+      <div class="contact">
+        <a href="mailto:jobs.diana_alessandro@pm.me">jobs.diana_alessandro@pm.me</a>
+      </div>
+    </footer>
+  </body>
+</html>

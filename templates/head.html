@@ -1,0 +1,40 @@
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>$page_title</title>
+    <meta name="description" content="$meta_description">
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHN0eWxlPnBhdGh7ZmlsbDojNjMwMEY4fUBtZWRpYShwcmVmZXJzLWNvbG9yLXNjaGVtZTpkYXJrKXtwYXRoe2ZpbGw6Izk2OTBFQ319PC9zdHlsZT48cGF0aCBkPSJNMCAwaDE2djE2SDB6Ii8+PC9zdmc+">
+    <script>
+      (()=>{
+       const root=document.documentElement
+       const key='portfolio-mode-v2'
+       let preference
+       const get=id=>document.getElementById(id)
+       function render(){
+        const dark=preference!=='light'
+        root.dataset.theme=dark?'dark':'light'
+        const toggle=get('theme')
+        if(toggle){
+         toggle.setAttribute('aria-checked',String(dark))
+         toggle.title=dark?'Switch to light mode':'Switch to dark mode'
+        }
+       }
+       function restore(){
+        try{
+         preference=localStorage.getItem(key)
+        }catch{}
+        render()
+       }
+       restore()
+       document.addEventListener('DOMContentLoaded',()=>{
+        render()
+        get('theme').onclick=()=>{
+         preference=root.dataset.theme==='dark'?'light':'dark'
+         try{localStorage.setItem(key,preference)}catch{}
+         render()
+        }
+       })
+       window.addEventListener('pageshow',restore)
+       window.addEventListener('storage',restore)
+      })()
+    </script>
+    <link rel="stylesheet" href="portfolio.css">$extra_head

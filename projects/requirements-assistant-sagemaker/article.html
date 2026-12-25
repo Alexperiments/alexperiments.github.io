@@ -1,108 +1,158 @@
-<p class="project-intro">This retrospective covers the development and deployment of an agentic AI system I designed to help project and product managers handle requirements in highly regulated sectors such as air traffic control (ATC).</p>
+<p>This retrospective covers the development and deployment of an agentic AI system I designed to help project and product managers handle requirements in highly regulated sectors such as air traffic control (ATC).</p>
 <p>An air traffic control voice communications system can have dozens of features. A single feature can involve hundreds of applicable requirements that usually need to be validated by hand. Many of these requirements also apply to other features of the same product or to similar products that have already shipped. That overlap suggested an opportunity for automation and motivated me to build the assistant.</p>
 
-<section id="problem">
-  <h2>The problem</h2>
-  <p>I identified three tasks that could benefit from automation.</p>
-  <ul>
-    <li><strong>Document research.</strong> A client’s knowledge base can span tens of thousands of documents, often poorly organized, duplicated, and hard to discover.</li>
-    <li><strong>Requirements drafting.</strong> When turning a feature brief into requirements, many of them may already apply to other features. Finding those requirements, checking whether they apply to the new feature, and drafting requirements for behavior the existing specifications leave uncovered is time-consuming.</li>
-    <li><strong>Coverage checks.</strong> When a client submits a feature request with hundreds of requirements, engineers need to check which are fully or partially covered by existing products. The work can be slow because the evidence is spread across documents, revisions, and configurations.</li>
-  </ul>
-</section>
+<h2 id="problem">The problem</h2>
+<p>I identified three tasks that could benefit from automation.</p>
+<ul>
+  <li><strong>Document research.</strong> A client’s knowledge base can span tens of thousands of documents, often poorly organized, duplicated, and hard to discover.</li>
+  <li><strong>Requirements drafting.</strong> When turning a feature brief into requirements, many of them may already apply to other features. Finding those requirements, checking whether they apply to the new feature, and drafting requirements for behavior the existing specifications leave uncovered is time-consuming.</li>
+  <li><strong>Coverage checks.</strong> When a client submits a feature request with hundreds of requirements, engineers need to check which are fully or partially covered by existing products. The work can be slow because the evidence is spread across documents, revisions, and configurations.</li>
+</ul>
 
-<section id="workflow">
-  <h2>The solution</h2>
-  <p>I wanted to simplify the work and speed up what could be automated while keeping the answers trustworthy. I developed one workflow for each of the three tasks.</p>
-  <p>The workflows share a familiar chat interface. Behind the scenes, an orchestrator classifies each request, routes it to the appropriate workflow, and handles follow-up turns with the user.</p>
-  <figure>
-    <div class="wide-figure" role="region" aria-label="Requirements assistant architecture diagram" tabindex="0">
-      <img src="./requirements-assistant-architecture.svg" width="900" height="596" loading="lazy" decoding="async" alt="The orchestrator routes chat requests to knowledge Q&amp;A, requirements drafting, or coverage checks. Knowledge Q&amp;A and coverage use shared retrieval. Drafting uses examples from the Golden Dataset and outputs a draft in Atlassian Confluence.">
-    </div>
-    <figcaption>The assistant’s architecture</figcaption>
-  </figure>
-</section>
-
-<section id="datasets">
-  <h2>Preparing the data</h2>
-  <p>Some data preparation is needed whatever the company or domain. For this assistant, I prepare four datasets.</p>
-  <div class="table-wrap" role="region" aria-label="Requirements assistant datasets" tabindex="0">
-    <table>
-      <thead><tr><th scope="col">Dataset</th><th scope="col">Contents</th><th scope="col">Use</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Feature Requirements KB</th><td>Approved requirements with their product, feature, revision, source location, and permissions</td><td>Primary evidence for product questions and coverage checks</td></tr>
-        <tr><th scope="row">General KB</th><td>Design documents, decision records, and other product documentation</td><td>Context and fallback evidence for product questions</td></tr>
-        <tr><th scope="row">Golden Dataset</th><td>Reviewed examples pairing a feature brief and constraints with approved requirements</td><td>Examples the drafting workflow retrieves at inference time</td></tr>
-        <tr><th scope="row">Evaluation set</th><td>Held-out requests, expected routes, supporting passages, and reviewed coverage verdicts</td><td>Regression tests for routing, retrieval, drafting, and coverage</td></tr>
-      </tbody>
-    </table>
+<h2 id="workflow">The solution</h2>
+<p>I wanted to simplify the work and speed up what could be automated while keeping the answers trustworthy. I developed one workflow for each of the three tasks.</p>
+<p>The workflows share a familiar chat interface. Behind the scenes, an orchestrator classifies each request, routes it to the appropriate workflow, and handles follow-up turns with the user.</p>
+<figure class="data-figure">
+  <h3>The assistant’s architecture</h3>
+  <div class="plot">
+    <svg class="pipeline" viewBox="0 0 560 502" role="img" aria-labelledby="arch-title arch-desc">
+      <title id="arch-title">The assistant’s architecture</title>
+      <desc id="arch-desc">The orchestrator routes main chat requests to knowledge Q&amp;A, requirements drafting, or coverage checks. Knowledge Q&amp;A and coverage share the retrieval layer. Drafting retrieves examples from the Golden Dataset and outputs a draft in Confluence.</desc>
+      <path class="connector" d="M280 58V80 M274 74L280 80L286 74 M280 129V163 M274 157L280 163L286 157 M280 146H88V163 M82 157L88 163L94 157 M280 146H472V163 M466 157L472 163L478 157 M280 248V223 M274 229L280 223L286 229 M88 222V327 M82 321L88 327L94 321 M472 222V327 M466 321L472 327L478 321 M258 391H301 M295 385L301 391L295 397 M422 416V427H138V437 M132 431L138 437L144 431 M258 463H301 M295 457L301 463L295 469"/>
+      <rect x="150" y="2" width="260" height="56"/>
+      <rect class="focus-node" x="150" y="81" width="260" height="48"/>
+      <rect x="1" y="164" width="174" height="58"/>
+      <rect x="193" y="164" width="174" height="58"/>
+      <rect x="385" y="164" width="174" height="58"/>
+      <rect x="193" y="248" width="174" height="48"/>
+      <rect class="group-box" x="1" y="328" width="558" height="172"/>
+      <rect x="18" y="366" width="240" height="50"/>
+      <rect x="302" y="366" width="240" height="50"/>
+      <rect x="18" y="438" width="240" height="50"/>
+      <rect x="302" y="438" width="240" height="50"/>
+      <g text-anchor="middle">
+        <text x="280" y="26">Main chat</text><text class="note" x="280" y="47">Chat &amp; follow-ups</text>
+        <text class="focus-label" x="280" y="111">Orchestrator</text>
+        <text x="88" y="188">Knowledge Q&amp;A</text><text class="note" x="88" y="209">Cited answer</text>
+        <text x="280" y="188">Drafting</text><text class="note" x="280" y="209">Confluence doc</text>
+        <text x="472" y="188">Coverage check</text><text class="note" x="472" y="209">Coverage report</text>
+        <text x="280" y="278">Golden Dataset</text>
+        <text class="note" x="280" y="352">Shared retrieval</text>
+        <text x="138" y="397">Knowledge bases</text>
+        <text x="422" y="386">Hybrid search</text><text class="note" x="422" y="406">Text + vector</text>
+        <text x="138" y="469">Fusion &amp; reranking</text>
+        <text x="422" y="469">Versioned evidence</text>
+      </g>
+    </svg>
   </div>
-  <ul>
-    <li>I use a custom connector to extract the feature requirements knowledge base from existing project management tools such as Atlassian Confluence. I split the requirements tables by row, so each chunk contains one requirement. This keeps unrelated requirements out of the same chunk and helps the search find individual requirements.</li>
-    <li>The general knowledge base is more heterogeneous, so I use a pipeline that handles several file types. It processes Markdown and DOCX directly, extracts text from PDFs with Docling and OCR, and converts Excel tables to CSV. It chunks documents at recognizable section boundaries to keep related text together and falls back to fixed-length chunks.</li>
-  </ul>
-</section>
+  <figcaption><span>Fig. 01</span>The orchestrator routes chat requests to knowledge Q&amp;A, requirements drafting, or coverage checks. Knowledge Q&amp;A and coverage share the retrieval layer; drafting retrieves examples from the Golden Dataset.</figcaption>
+</figure>
 
-<section id="infrastructure">
-  <h2>Picking the infrastructure</h2>
-  <p>The client’s requirements allowed us to use AWS for document processing and model inference.</p>
-  <p>I chose SageMaker real-time endpoints for interactive model calls because SageMaker manages the serving infrastructure. I used SageMaker Processing for batch ingestion and offline evaluation so those jobs could run on separate compute without competing with live requests.</p>
-  <p>The application backend runs on Amazon ECS with AWS Fargate.</p>
-  <p>With the other main components on AWS, I chose Amazon RDS to manage PostgreSQL and Amazon S3 to store datasets and artifacts.</p>
-  <p>I chose <code>Qwen2.5-7B-Instruct</code> as the generation model and hosted it on a SageMaker real-time endpoint. That kept inference in the same AWS environment as the application and its retrieval layer.</p>
-  <figure>
-    <div class="wide-figure" role="region" aria-label="AWS infrastructure diagram" tabindex="0">
-      <img src="./requirements-assistant-infrastructure.svg" width="820" height="815" loading="lazy" decoding="async" alt="An Application Load Balancer routes requests to the ECS backend on Fargate. The backend calls a SageMaker inference endpoint and uses PostgreSQL. SageMaker Processing exchanges artifacts with S3, indexes processed records in PostgreSQL, and logs experiments to MLflow. The backend and inference endpoint report telemetry to CloudWatch.">
-    </div>
-  </figure>
-</section>
+<h2 id="datasets">Preparing the data</h2>
+<p>Some data preparation is needed whatever the company or domain. For this assistant, I prepare four datasets.</p>
+<div class="data-figure">
+  <h3 id="datasets-title">Requirements assistant datasets</h3>
+  <table class="text-table" aria-labelledby="datasets-title">
+    <caption><span>Table 01</span>The four datasets prepared for retrieval, drafting, and offline evaluation.</caption>
+    <thead>
+      <tr><th scope="col">Dataset</th><th scope="col">Contents</th><th scope="col">Use</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Feature Requirements KB</th><td>Approved requirements with their product, feature, revision, source location, and permissions</td><td>Primary evidence for product questions and coverage checks</td></tr>
+      <tr><th scope="row">General KB</th><td>Design documents, decision records, and other product documentation</td><td>Context and fallback evidence for product questions</td></tr>
+      <tr><th scope="row">Golden Dataset</th><td>Reviewed examples pairing a feature brief and constraints with approved requirements</td><td>Examples the drafting workflow retrieves at inference time</td></tr>
+      <tr><th scope="row">Evaluation set</th><td>Held-out requests, expected routes, supporting passages, and reviewed coverage verdicts</td><td>Regression tests for routing, retrieval, drafting, and coverage</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li>I use a custom connector to extract the feature requirements knowledge base from existing project management tools such as Atlassian Confluence. I split the requirements tables by row, so each chunk contains one requirement. This keeps unrelated requirements out of the same chunk and helps the search find individual requirements.</li>
+  <li>The general knowledge base is more heterogeneous, so I use a pipeline that handles several file types. It processes Markdown and DOCX directly, extracts text from PDFs with Docling and OCR, and converts Excel tables to CSV. It chunks documents at recognizable section boundaries to keep related text together and falls back to fixed-length chunks.</li>
+</ul>
 
-<section id="retrieval">
-  <h2>How retrieval works</h2>
-  <p>Retrieval-augmented generation (RAG) sits at the heart of the system.</p>
-  <p>I use a retrieval approach similar to the one I developed for Point Source. <code>jina-embeddings-v5-text-small</code> produces 1,024-dimensional vectors for documents and queries. PostgreSQL full-text search finds literal terms and identifiers, while pgvector finds paraphrases. Weighted reciprocal rank fusion combines the two ranked lists. The defaults are 50 candidates from each branch, a 70% weight for vector search, and a 30% weight for full-text search. <code>jina-reranker-v3</code> scores the fused candidates against the query, and the retrieval service returns the top 10. <a href="https://www.point-source.org/" target="_blank" rel="noopener noreferrer">Point Source</a></p>
-  <p>I keep the original full-text and vector ranks so I can see which branch found a passage and whether reranking moved it. If reranking fails, the fused ranking is still available. A search timeout or error has its own status. A successful search with no hits lets the workflow report an evidence gap.</p>
-  <p>Before searching, the orchestrator uses the relevant conversation turns to resolve references like “that warning” and identify the product, feature, revision, or date range. A question about both warning behavior and audit logging can become two focused searches. Independent searches run in parallel. When a search has to identify the relevant revision first, the follow-up search uses that result.</p>
-  <p>Product questions start with approved requirements and use general documentation for context. Drafting pulls approved examples from the Golden Dataset at inference time. Coverage checks search for each requirement and compare its clauses against the applicable revision. Both search branches respect the caller’s workspace and source permissions, with an access check before any passage reaches the model.</p>
-  <p>Citations must point to passages the retrieval service actually returns. The application resolves each reference to the source revision and exact location. If two revisions disagree or the evidence supports only one clause, the answer shows which part the sources support.</p>
-</section>
+<h2 id="infrastructure">Picking the infrastructure</h2>
+<p>The client’s requirements allowed us to use AWS for document processing and model inference.</p>
+<p>I chose SageMaker real-time endpoints for interactive model calls because SageMaker manages the serving infrastructure. I used SageMaker Processing for batch ingestion and offline evaluation so those jobs could run on separate compute without competing with live requests.</p>
+<p>The application backend runs on Amazon ECS with AWS Fargate.</p>
+<p>With the other main components on AWS, I chose Amazon RDS to manage PostgreSQL and Amazon S3 to store datasets and artifacts.</p>
+<p>I chose <code>Qwen2.5-7B-Instruct</code> as the generation model and hosted it on a SageMaker real-time endpoint. That kept inference in the same AWS environment as the application and its retrieval layer.</p>
+<figure class="data-figure">
+  <h3>AWS infrastructure</h3>
+  <div class="plot">
+    <svg class="pipeline" viewBox="0 0 560 440" role="img" aria-labelledby="infra-title infra-desc">
+      <title id="infra-title">Requirements assistant AWS infrastructure</title>
+      <desc id="infra-desc">An Application Load Balancer routes requests to the ECS on AWS Fargate backend. The backend calls a SageMaker real-time endpoint and uses RDS PostgreSQL with pgvector. SageMaker Processing exchanges artifacts with Amazon S3, indexes parsed records into PostgreSQL, and logs runs to MLflow. ECS and the inference endpoint send telemetry to Amazon CloudWatch.</desc>
+      <path class="connector" d="M292 48V72 M286 66L292 72L298 66 M292 121V139H146V156 M140 150L146 156L152 150 M292 139H438V156 M432 150L438 156L444 150 M146 267V218 M140 224L146 218L152 224 M438 267V218 M432 224L438 218L444 224 M266 287H317 M311 281L317 287L311 293 M318 307H267 M273 301L267 307L273 313 M438 327V376 M432 370L438 376L444 370"/>
+      <path class="connector-dashed" d="M132 97H8V407H25 M19 401L25 407L19 413 M26 187H8"/>
+      <rect x="132" y="2" width="320" height="46"/>
+      <rect class="focus-node" x="132" y="73" width="320" height="48"/>
+      <rect x="26" y="157" width="240" height="60"/>
+      <rect x="318" y="157" width="240" height="60"/>
+      <rect x="26" y="267" width="240" height="60"/>
+      <rect x="318" y="267" width="240" height="60"/>
+      <rect x="26" y="377" width="240" height="60"/>
+      <rect x="318" y="377" width="240" height="60"/>
+      <g text-anchor="middle">
+        <text x="292" y="31">Application Load Balancer</text>
+        <text class="focus-label" x="292" y="103">ECS on AWS Fargate</text>
+        <text x="146" y="182">SageMaker endpoint</text><text class="note" x="146" y="203">Interactive inference</text>
+        <text x="438" y="182">RDS PostgreSQL</text><text class="note" x="438" y="203">pgvector + run state</text>
+        <text x="146" y="292">Amazon S3</text><text class="note" x="146" y="313">Datasets &amp; artifacts</text>
+        <text x="438" y="292">SageMaker Processing</text><text class="note" x="438" y="313">Batch ingest &amp; eval</text>
+        <text x="146" y="402">Amazon CloudWatch</text><text class="note" x="146" y="423">Logs &amp; metrics</text>
+        <text x="438" y="402">MLflow</text><text class="note" x="438" y="423">Experiment runs</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption><span>Fig. 02</span>Interactive requests flow through the load balancer to ECS on Fargate, which calls the SageMaker endpoint and PostgreSQL. SageMaker Processing handles batch jobs with S3 and MLflow, while dashed lines mark telemetry sent to CloudWatch.</figcaption>
+</figure>
 
-<section id="contracts">
-  <h2>Agent contracts</h2>
-  <p>I define the agents’ outputs as Pydantic models and use PydanticAI to validate the responses. For each requirement, the coverage agent returns a verdict, a rationale, and a list of evidence IDs. Pydantic checks that the verdict is an allowed value and that the required fields are present. The application then checks that each evidence ID was among the passages retrieved for that requirement. If response validation fails, PydanticAI can ask the model to try again within a fixed retry budget.</p>
-  <p>Two examples are the coverage-check output and the RAG output.</p>
+<h2 id="retrieval">How retrieval works</h2>
+<p>Retrieval-augmented generation (RAG) sits at the heart of the system.</p>
+<p>I use a retrieval approach similar to the one I developed for <a href="https://www.point-source.org/" target="_blank" rel="noopener noreferrer">Point Source</a>. <code>jina-embeddings-v5-text-small</code> produces 1,024-dimensional vectors for documents and queries. PostgreSQL full-text search finds literal terms and identifiers, while pgvector finds paraphrases. Weighted reciprocal rank fusion combines the two ranked lists. The defaults are 50 candidates from each branch, a 70% weight for vector search, and a 30% weight for full-text search. <code>jina-reranker-v3</code> scores the fused candidates against the query, and the retrieval service returns the top 10.</p>
+<p>I keep the original full-text and vector ranks so I can see which branch found a passage and whether reranking moved it. If reranking fails, the fused ranking is still available. A search timeout or error has its own status. A successful search with no hits lets the workflow report an evidence gap.</p>
+<p>Before searching, the orchestrator uses the relevant conversation turns to resolve references like “that warning” and identify the product, feature, revision, or date range. A question about both warning behavior and audit logging can become two focused searches. Independent searches run in parallel. When a search has to identify the relevant revision first, the follow-up search uses that result.</p>
+<p>Product questions start with approved requirements and use general documentation for context. Drafting pulls approved examples from the Golden Dataset at inference time. Coverage checks search for each requirement and compare its clauses against the applicable revision. Both search branches respect the caller’s workspace and source permissions, with an access check before any passage reaches the model.</p>
+<p>Citations must point to passages the retrieval service actually returns. The application resolves each reference to the source revision and exact location. If two revisions disagree or the evidence supports only one clause, the answer shows which part the sources support.</p>
+
+<h2 id="contracts">Agent contracts</h2>
+<p>I define the agents’ outputs as Pydantic models and use PydanticAI to validate the responses. For each requirement, the coverage agent returns a verdict, a rationale, and a list of evidence IDs. Pydantic checks that the verdict is an allowed value and that the required fields are present. The application then checks that each evidence ID was among the passages retrieved for that requirement. If response validation fails, PydanticAI can ask the model to try again within a fixed retry budget.</p>
+<p>Two examples are the coverage-check output and the RAG output.</p>
+<figure class="data-figure code-example">
   <h3>Coverage-check output</h3>
-  <pre><code>requirement_id: string (optional)
-requirement_text: string
-status: satisfied | partially_satisfied | missing | unclear
-matched_evidence:
+  <div class="code-label"><span>YAML</span><span>Pydantic schema</span></div>
+  <pre><code><span class="kw">requirement_id</span>: string <span class="comment">(optional)</span>
+<span class="kw">requirement_text</span>: string
+<span class="kw">status</span>: satisfied | partially_satisfied | missing | unclear
+<span class="kw">matched_evidence</span>:
   - string
-rationale: string
-confidence: high | medium | low
-open_questions:
+<span class="kw">rationale</span>: string
+<span class="kw">confidence</span>: high | medium | low
+<span class="kw">open_questions</span>:
   - string</code></pre>
+  <figcaption><span>Listing 01</span>Validated output contract for each requirement in a coverage check.</figcaption>
+</figure>
+<figure class="data-figure code-example">
   <h3>RAG output</h3>
-  <pre><code>source_id: uuid
-source_title: string
-source_type: string
-snippet: string
-citation_reference: string
-retrieval_score: float
-filters_used: object
-timestamp: ISO 8601 string (optional)</code></pre>
-</section>
+  <div class="code-label"><span>YAML</span><span>Pydantic schema</span></div>
+  <pre><code><span class="kw">source_id</span>: uuid
+<span class="kw">source_title</span>: string
+<span class="kw">source_type</span>: string
+<span class="kw">snippet</span>: string
+<span class="kw">citation_reference</span>: string
+<span class="kw">retrieval_score</span>: float
+<span class="kw">filters_used</span>: object
+<span class="kw">timestamp</span>: ISO 8601 string <span class="comment">(optional)</span></code></pre>
+  <figcaption><span>Listing 02</span>Structured passage returned by the hybrid retrieval service.</figcaption>
+</figure>
 
-<section id="evaluation">
-  <h2>Evaluating search, generation, and coverage</h2>
-  <p>I start with a small set of cases where I know what the assistant should find. Each case includes the request, the product revision in scope, and the passages that support the expected answer. For drafting, I hold out entire feature families so the assistant can’t pull a near-copy of the test brief from the Golden Dataset.</p>
-  <p>I check routing and retrieval before scoring the answer. I run full-text search, vector search, and hybrid search against the same snapshot, then compare the hybrid results with and without reranking. I look at whether the right passage made it into the candidate list and whether it survived into the top 10. That tells me where to look when an answer goes wrong. If the passage never reached the model, I start with retrieval. If the model had the passage and still got the verdict wrong, I look at the prompt and the evidence it used.</p>
-  <p>For knowledge answers, I check whether the cited passages support the claims. For drafts, I look for requirements an engineer can verify and flag any thresholds the model introduces without a source. For coverage, the mistake I care most about is a false full match. An existing specification might say the system switches to a backup radio, while the customer asks for that switch within a specific time. A passage that confirms the switchover only supports part of the requirement. The expected verdict is <code>partially_satisfied</code>.</p>
-  <p>I run the suite as an offline SageMaker Processing job and log the model, prompt version, index snapshot, and retrieval settings in MLflow. I keep the failed cases with each run so I can see which judgments change when I revise a prompt or adjust the search weights.</p>
-</section>
+<h2 id="evaluation">Evaluating search, generation, and coverage</h2>
+<p>I start with a small set of cases where I know what the assistant should find. Each case includes the request, the product revision in scope, and the passages that support the expected answer. For drafting, I hold out entire feature families so the assistant can’t pull a near-copy of the test brief from the Golden Dataset.</p>
+<p>I check routing and retrieval before scoring the answer. I run full-text search, vector search, and hybrid search against the same snapshot, then compare the hybrid results with and without reranking. I look at whether the right passage made it into the candidate list and whether it survived into the top 10. That tells me where to look when an answer goes wrong. If the passage never reached the model, I start with retrieval. If the model had the passage and still got the verdict wrong, I look at the prompt and the evidence it used.</p>
+<p>For knowledge answers, I check whether the cited passages support the claims. For drafts, I look for requirements an engineer can verify and flag any thresholds the model introduces without a source. For coverage, the mistake I care most about is a false full match. An existing specification might say the system switches to a backup radio, while the customer asks for that switch within a specific time. A passage that confirms the switchover only supports part of the requirement. The expected verdict is <code>partially_satisfied</code>.</p>
+<p>I run the suite as an offline SageMaker Processing job and log the model, prompt version, index snapshot, and retrieval settings in MLflow. I keep the failed cases with each run so I can see which judgments change when I revise a prompt or adjust the search weights.</p>
 
-<section id="operations">
-  <h2>Operating the system</h2>
-  <p>CloudWatch tracks queue age, run duration, endpoint latency, retrieval fallbacks, and artifact failures. Logs carry run IDs, configuration versions, and counters. Raw prompts, source text, and report contents stay out of routine telemetry. When access to a source changes, the application rechecks access to the underlying sources before serving a saved answer or issuing a new short-lived download link.</p>
-  <p>The design targets are p95 under 10 seconds for a knowledge answer and p95 under five minutes for a draft. Coverage checks have size-based targets of under a minute for fewer than 25 rows, one to three minutes for 25–200 rows, and three to ten minutes above 200 rows. I measure the complete run, including queueing, search, and artifact writes, alongside endpoint latency.</p>
-  <p>I version the model, prompt, evaluation manifest, and index together so I can reproduce regressions. Model updates roll out to a canary with CloudWatch alarms for errors and latency. Index updates have their own promotion step, so I can roll back a failed parse or a bad metadata migration without touching the model. </p>
-</section>
+<h2 id="operations">Operating the system</h2>
+<p>CloudWatch tracks queue age, run duration, endpoint latency, retrieval fallbacks, and artifact failures. Logs carry run IDs, configuration versions, and counters. Raw prompts, source text, and report contents stay out of routine telemetry. When access to a source changes, the application rechecks access to the underlying sources before serving a saved answer or issuing a new short-lived download link.</p>
+<p>The design targets are p95 under 10 seconds for a knowledge answer and p95 under five minutes for a draft. Coverage checks have size-based targets of under a minute for fewer than 25 rows, one to three minutes for 25–200 rows, and three to ten minutes above 200 rows. I measure the complete run, including queueing, search, and artifact writes, alongside endpoint latency.</p>
+<p>I version the model, prompt, evaluation manifest, and index together so I can reproduce regressions. Model updates roll out to a canary with CloudWatch alarms for errors and latency. Index updates have their own promotion step, so I can roll back a failed parse or a bad metadata migration without touching the model.</p>
