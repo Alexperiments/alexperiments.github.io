@@ -21,3 +21,7 @@ Every page is generated from shared HTML templates in [templates/](templates/) a
 4. Run `python3 build.py --check` to verify generated HTML is up to date.
 
 To preview locally, run `python3 -m http.server 8000` from the repository root and open `http://localhost:8000/`.
+
+## Social previews
+
+Use a 1200 × 630 PNG at `assets/social/<slug>.png` for each project, showing its title and lead. The homepage uses `assets/social/index.png`. Update `SITE_URL` in `build.py` if the public domain changes.

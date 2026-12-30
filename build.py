@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent
 TEMPLATES = ROOT / "templates"
 PROJECTS = ROOT / "projects"
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+SITE_URL = "https://alexperiments.github.io/"
 SITE_TITLE = "Alessandro Diana — Projects"
 SITE_DESCRIPTION = "Alessandro Diana’s projects in machine learning, software and open data."
 BRAND_TEXT = (
@@ -76,6 +77,21 @@ def load_project(slug):
     }
 
 
+def preview_metadata(project=None):
+    slug = project["slug"] if project else "index"
+    image = Path("assets/social") / f"{slug}.png"
+    alt = (f'{project["title"]} — {project["lead"]}' if project else
+           "Diana Alessandro’s portfolio — Machine learning, software and open data")
+    if not (ROOT / image).is_file():
+        raise ValueError(f"Missing preview image: {image}")
+    return {
+        "page_type": "article" if project else "website",
+        "page_url": escape(SITE_URL + (project["href"] if project else "")),
+        "image_alt": escape(alt),
+        "image_url": escape(SITE_URL + image.as_posix()),
+    }
+
+
 def render_site():
     manifest = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
     slugs = manifest.get("projects", [])
@@ -109,6 +125,7 @@ def render_site():
             page_title=escape(SITE_TITLE),
             meta_description=escape(SITE_DESCRIPTION),
             extra_head="",
+            **preview_metadata(),
         ).rstrip(),
         header=home_header,
         cards="\n".join(cards),
@@ -132,6 +149,7 @@ def render_site():
                 page_title=escape(f'{project["title"]} — Alessandro Diana'),
                 meta_description=escape(project["meta_description"]),
                 extra_head=extra_head,
+                **preview_metadata(project),
             ).rstrip(),
             header=detail_header,
             title=escape(project["title"]),
