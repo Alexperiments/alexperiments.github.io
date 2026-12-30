@@ -81,7 +81,7 @@ def preview_metadata(project=None):
     slug = project["slug"] if project else "index"
     image = Path("assets/social") / f"{slug}.png"
     alt = (f'{project["title"]} — {project["lead"]}' if project else
-           "Diana Alessandro’s portfolio — Machine learning, software and open data")
+           "Diana Alessandro’s portfolio")
     if not (ROOT / image).is_file():
         raise ValueError(f"Missing preview image: {image}")
     return {
